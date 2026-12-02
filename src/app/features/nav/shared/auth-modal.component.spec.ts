@@ -405,4 +405,21 @@ describe('AuthModalComponent — "te invitó" line (F81)', () => {
     fixture.detectChanges();
     expect(el.querySelector('.ref-invited-by')).toBeNull();
   });
+
+  it('opens on the register form when opened with openRegister', () => {
+    localStorage.clear();
+    localStorage.setItem('tb_referral', JSON.stringify({ code: 'ana7k2xq', channel: 'link', at: Date.now() }));
+    (window as any).turnstile = { render: () => 'w', remove: () => {}, reset: () => {} };
+    TestBed.configureTestingModule({
+      imports: [AuthModalComponent],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([])],
+    });
+    getInviter = jest.spyOn(TestBed.inject(ApiService), 'getInviter').mockReturnValue(of({ username: 'ana', firstName: 'Ana' } as Inviter));
+    fixture = TestBed.createComponent(AuthModalComponent);
+    TestBed.inject(AuthModalService).openRegister();
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.loginMode()).toBe('register');
+    expect(getInviter).toHaveBeenCalledWith('ana7k2xq');
+  });
 });

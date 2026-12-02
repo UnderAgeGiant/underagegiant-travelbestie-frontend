@@ -458,6 +458,7 @@ export class AuthModalComponent {
     });
     effect(() => {
       if (this.authModal.isOpen()) {
+        if (this.authModal.mode() === 'register') untracked(() => this.switchToRegister());
         this.initAttempts = 0;
         setTimeout(() => this.renderTurnstile(), 0);
       } else {
