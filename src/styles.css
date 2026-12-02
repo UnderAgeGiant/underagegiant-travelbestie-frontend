@@ -23,6 +23,11 @@
   --sh: 0 2px 16px oklch(0% 0 0/.07);
   --sh-md: 0 8px 32px oklch(0% 0 0/.11);
   --sh-lg: 0 20px 60px oklch(0% 0 0/.16);
+  /* Brand surfaces only (OG card, referral welcome popup): DESIGN.md "Brand Moment Rule". Favicon / OG-card colours. */
+  --brand-violet: #7C3AED;
+  --brand-orange: #EA580C;
+  --brand-wash: linear-gradient(135deg, #ede9fe 0%, #f6f0fb 50%, #fde8d8 100%);
+  --brand-disc: #fdf8f3;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }

@@ -34,6 +34,9 @@ import { buildPlanSlideshowItems } from '../../shared/plan-slideshow/plan-slides
 import { SlideshowItem } from '../../core/models/plan-slideshow.model';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { CityMultiPickerComponent } from '../../shared/city-multi-picker/city-multi-picker.component';
+import { sortPlannedByDate } from '../../core/utils/planned-order.util';
+import { AttractionPreviewPopoverComponent } from '../shared-trip/attraction-preview-popover.component';
+import { previewCardPosition, previewCardTapPosition } from '../shared-trip/attraction-preview-position.util';
 
 type Step = 'preferences' | 'options' | 'result';
 type AiMode = 'cities' | 'text';
@@ -70,7 +73,7 @@ export function visibleHighlights(highlights: readonly string[] | null | undefin
 
 @Component({
     selector: 'app-ai-planning',
-    imports: [StayLengthComponent, AttractionNamePipe, DurationPipe, NavShellComponent, DatePickerComponent, FlagIconComponent, PlanSlideshowComponent, PlanPresentationPillComponent, MielRunnerComponent, CostSettingsComponent, CityMultiPickerComponent],
+    imports: [StayLengthComponent, AttractionNamePipe, DurationPipe, NavShellComponent, DatePickerComponent, FlagIconComponent, PlanSlideshowComponent, PlanPresentationPillComponent, MielRunnerComponent, CostSettingsComponent, CityMultiPickerComponent, AttractionPreviewPopoverComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="ai-plan-page">
@@ -652,13 +655,23 @@ export function visibleHighlights(highlights: readonly string[] | null | undefin
                             }
                           </div>
                         }
-                        @for (planned of stop.selectedAttractions; track $index) {
+                        @let sortedAtts = sortPlannedByDate(stop);
+                        @for (planned of sortedAtts; track $index; let attIdx = $index) {
                           @let att = attFor(stop.cityId, planned.attractionId!); <!-- AI plans never contain personal entries -->
                           @if (att) {
                             @let attDate = planned.date || stop.checkIn;
-                            <div class="itin-item">
+                            @if (attIdx > 0 && attDate !== (sortedAtts[attIdx - 1].date || stop.checkIn)) {
+                              <div class="itin-day-divider"></div>
+                            }
+                            <div class="itin-item"
+                                 (mouseenter)="onAttHover($event, att)"
+                                 (mouseleave)="onAttHoverLeave()">
                               <span class="itin-item-icon">{{ att.icon }}</span>
-                              <span class="itin-item-label">{{ att | attName }}</span>
+                              <span class="itin-item-label"
+                                    tabindex="0"
+                                    (focus)="onAttHover($event, att)"
+                                    (blur)="onAttHoverLeave()"
+                                    (click)="onAttClick($event, att)">{{ att | attName }}</span>
                               <span class="itin-item-meta">
                                 @if (attDate) { {{ shortDate(attDate) }} · }{{ planned.startTime }} · {{ plannedMinutes(planned, att) | duration }}
                               </span>
@@ -766,6 +779,11 @@ export function visibleHighlights(highlights: readonly string[] | null | undefin
 
       @if (planSlideshowOpen()) {
         <app-plan-slideshow [items]="planSlideItems()" (closed)="planSlideshowOpen.set(false)" />
+      }
+
+      @if (activePreview(); as preview) {
+        <div class="att-preview-backdrop" (click)="onAttHoverLeave()"></div>
+        <app-attraction-preview-popover [attraction]="preview.attraction" [x]="preview.x" [y]="preview.y" />
       }
 
       @if (loading() || notifyConfirmVisible() || gameOpen()) {
@@ -1529,6 +1547,7 @@ export class AiPlanningComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.celebrateTimer) clearTimeout(this.celebrateTimer);
+    if (this._hoverTimer) clearTimeout(this._hoverTimer);
     this.planSub?.unsubscribe();
     this.clearPlanTakingLongTimer();
   }
@@ -1694,6 +1713,37 @@ export class AiPlanningComponent implements OnInit, OnDestroy {
 
   cityFor(cityId: string) {
     return WORLD_CITIES.find(c => c.id === cityId) ?? null;
+  }
+
+  protected readonly sortPlannedByDate = sortPlannedByDate;
+
+  // Attraction preview card on the result rows (same behaviour as the shared plan view).
+  protected readonly activePreview = signal<{ attraction: Attraction; x: number; y: number } | null>(null);
+  private _hoverTimer: ReturnType<typeof setTimeout> | null = null;
+
+  onAttHover(e: MouseEvent | FocusEvent, att: Attraction): void {
+    if (this._hoverTimer) clearTimeout(this._hoverTimer);
+    this._hoverTimer = setTimeout(() => {
+      const { x, y } = previewCardPosition(e, { width: window.innerWidth, height: window.innerHeight });
+      this.activePreview.set({ attraction: att, x, y });
+    }, 150);
+  }
+
+  onAttHoverLeave(): void {
+    if (this._hoverTimer) clearTimeout(this._hoverTimer);
+    this._hoverTimer = null;
+    this.activePreview.set(null);
+  }
+
+  onAttClick(e: MouseEvent, att: Attraction): void {
+    if (!window.matchMedia('(hover: none)').matches) return;
+    e.stopPropagation();
+    if (this.activePreview()?.attraction.id === att.id) { // attFor() returns fresh copies per render
+      this.activePreview.set(null);
+      return;
+    }
+    const { x, y } = previewCardTapPosition(e.clientX, e.clientY, { width: window.innerWidth, height: window.innerHeight });
+    this.activePreview.set({ attraction: att, x, y });
   }
 
   attFor(cityId: string, attractionId: string) {

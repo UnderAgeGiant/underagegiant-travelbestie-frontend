@@ -9,6 +9,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { By } from '@angular/platform-browser';
 import { signal } from '@angular/core';
 import { LandingFeedService } from '../landing/feed/landing-feed.service';
+import { ReferralService } from '../../core/referral/referral.service';
+import { AuthModalService } from '../../core/auth/auth-modal.service';
 
 describe('ShellComponent', () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
@@ -292,6 +294,37 @@ describe('ShellComponent', () => {
     expect(el.querySelector('tb-landing-ranking')).toBeNull();
     expect(el.querySelector('.landing-about-full app-about-content')).not.toBeNull();
     expect(el.querySelector('tb-app-footer')).not.toBeNull();
+  });
+
+  it('waits for the referral welcome before starting the landing tour', () => {
+    let start!: jest.SpyInstance;
+    const fixture = setup(0, 'landing', () => {
+      TestBed.inject(ReferralService).captureFromUrl(new URL('https://x.test/?ref=ana7k2xq'));
+      start = jest.spyOn(TestBed.inject(HighlightTourService), 'start').mockImplementation(() => {});
+    });
+    expect(start).not.toHaveBeenCalled();
+
+    TestBed.inject(ReferralService).dismissWelcome();
+    fixture.detectChanges();
+    expect(start).toHaveBeenCalledWith('landing_welcome', expect.anything());
+  });
+
+  it('does not start the landing tour over the register modal opened by the welcome CTA', () => {
+    let start!: jest.SpyInstance;
+    const fixture = setup(0, 'landing', () => {
+      TestBed.inject(ReferralService).captureFromUrl(new URL('https://x.test/?ref=ana7k2xq'));
+      start = jest.spyOn(TestBed.inject(HighlightTourService), 'start').mockImplementation(() => {});
+    });
+
+    // Same order as ReferralWelcomeComponent.signUp().
+    TestBed.inject(ReferralService).dismissWelcome();
+    TestBed.inject(AuthModalService).openRegister();
+    fixture.detectChanges();
+    expect(start).not.toHaveBeenCalled();
+
+    TestBed.inject(AuthModalService).close(); // visitor backs out without signing up
+    fixture.detectChanges();
+    expect(start).toHaveBeenCalledWith('landing_welcome', expect.anything());
   });
 });
 

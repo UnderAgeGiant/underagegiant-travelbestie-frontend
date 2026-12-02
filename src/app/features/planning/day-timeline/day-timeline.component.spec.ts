@@ -322,14 +322,46 @@ describe('DayTimelineComponent — header actions row (aligned, sorted by scope)
     const row = fixture.nativeElement.querySelector('.tl-head-actions');
     expect(row).not.toBeNull();
     const texts = actionTexts();
-    expect(texts.length).toBe(4);
+    expect(texts.length).toBe(3);
     // Day-scoped first…
     expect(texts[0]).toContain('Ruta del día');
-    expect(texts[1]).toContain('Presentación del día');
     // …then plan-scoped.
-    expect(texts[2]).toContain('Exportar a Excel');
-    expect(texts[3]).toContain('Presentación del plan');
+    expect(texts[1]).toContain('Exportar a Excel');
+    expect(texts[2]).toContain('Presentación del plan');
     expect(fixture.nativeElement.querySelectorAll('.tl-head-actions-group').length).toBe(2);
+  });
+
+  function stopWithBlocksNoRoute(): void {
+    trip.restoreStops([{
+      stopId: 's1', cityId: 'paris', checkIn: '01/06/2026', checkOut: '03/06/2026',
+      selectedAttractions: [
+        { entryId: 'e1', attractionId: 'paris_0', startTime: '10:00', endTime: null, date: '01/06/2026' },
+      ],
+    }] as any);
+    trip.setActive(trip.stops()[0].stopId);
+    fixture.componentRef.setInput('showPlanSlideshow', true);
+    fixture.detectChanges();
+    (component as any).selectedDay.set('01/06');
+    fixture.detectChanges();
+  }
+
+  it('never renders a per-day presentation button', () => {
+    stopWithBlocksNoRoute();
+    expect((component as any).blocks().length).toBeGreaterThan(0);
+    expect(fixture.nativeElement.textContent).not.toContain('Presentación del día');
+  });
+
+  it('still renders the whole-plan presentation pill when showPlanSlideshow is true', () => {
+    stopWithBlocksNoRoute();
+    expect(fixture.nativeElement.querySelector('tb-plan-presentation-pill')).not.toBeNull();
+  });
+
+  it('renders no empty day-actions group when the day has blocks but no route', () => {
+    stopWithBlocksNoRoute();
+    expect((component as any).routeUrl()).toBeNull();
+    const groups = fixture.nativeElement.querySelectorAll('.tl-head-actions-group');
+    expect(groups.length).toBe(1);
+    expect(groups[0].querySelector('tb-plan-presentation-pill')).not.toBeNull();
   });
 
   it('exports with the full F78 body (locale, planned-only names, destinations)', async () => {
@@ -1271,12 +1303,6 @@ describe('DayTimelineComponent — personal activities (Feature 71)', () => {
     expect(spy).toHaveBeenCalledWith('s1', expect.objectContaining({ activityType: 'walk', title: activityMeta('walk').label, isPrivate: false }));
   });
 
-  it('day slideshow includes the personal item', () => {
-    const item = (component as any).daySlideItems().find((i: any) => i.name === 'Almuerzo con Rosa');
-    expect(item).toMatchObject({ icon: '🍽️', description: null, imageUrl: '/personal/lunch.webp', contain: true, bg: '#FDEFE8' });
-    const catalog = (component as any).daySlideItems().find((i: any) => i.id === 'att:e1');
-    expect(catalog.contain).toBeUndefined();
-  });
 });
 
 describe('DayTimelineComponent — inactive planned attraction keeps its name', () => {

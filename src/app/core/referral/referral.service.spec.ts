@@ -107,4 +107,44 @@ describe('ReferralService', () => {
     await Promise.resolve();
     expect(api.getMyReferrals).not.toHaveBeenCalled();
   });
+
+  describe('welcomeCode (F85)', () => {
+    it('sets welcomeCode when a valid code is stored from the link', () => {
+      service.captureFromUrl(new URL('https://x/?ref=ana7k2xq'));
+      expect(service.welcomeCode()).toBe('ana7k2xq');
+    });
+
+    it('does not set welcomeCode when another pending code exists', () => {
+      service.captureFromUrl(url('?ref=pedro123'));
+      service.dismissWelcome();
+      service.captureFromUrl(url('?ref=ana7k2xq'));
+      expect(service.welcomeCode()).toBeNull();
+      expect(stored().code).toBe('pedro123');
+    });
+
+    it('does not set welcomeCode when logged in', () => {
+      user = { name: 'A', email: 'a@x.cl' };
+      service.captureFromUrl(url('?ref=ana7k2xq'));
+      expect(service.welcomeCode()).toBeNull();
+      expect(stored()).toBeNull();
+    });
+
+    it('sets welcomeCode again for the same stored code', () => {
+      localStorage.setItem(REFERRAL_KEY, JSON.stringify({ code: 'ana7k2xq', channel: 'link', at: Date.now() }));
+      service.captureFromUrl(url('?ref=ana7k2xq'));
+      expect(service.welcomeCode()).toBe('ana7k2xq');
+    });
+
+    it('does not set welcomeCode for a malformed code', () => {
+      service.captureFromUrl(url('?ref=BAD'));
+      expect(service.welcomeCode()).toBeNull();
+    });
+
+    it('dismissWelcome clears it and keeps the pending code', () => {
+      service.captureFromUrl(url('?ref=ana7k2xq'));
+      service.dismissWelcome();
+      expect(service.welcomeCode()).toBeNull();
+      expect(stored().code).toBe('ana7k2xq');
+    });
+  });
 });

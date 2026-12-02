@@ -30,6 +30,7 @@ import { NavFacadeService } from '../nav/nav-facade.service';
 import { DayTimelineComponent } from '../planning/day-timeline/day-timeline.component';
 import { WORLD_CITIES } from '../../data/cities.data';
 import { resolvePlannedAttraction } from '../../core/utils/personal-activity.util';
+import { sortPlannedByDate } from '../../core/utils/planned-order.util';
 import { isGoogleMapsUrl } from '../../core/maps/maps-url-validate.util';
 import { AttractionPreviewPopoverComponent } from './attraction-preview-popover.component';
 import { attractionMapsUrl } from '../../core/maps/google-maps-url.util';
@@ -801,21 +802,8 @@ export class SharedTripComponent {
     return resolvePlannedAttraction(cityId, planned); // personal → synthetic; inactive catalog entries still render
   }
 
-  // Display-only ordering for the read-only shared itinerary view — selectedAttractions is
-  // stored in insertion order, not date order, so an itinerary edited non-linearly (e.g. day
-  // 2 planned before day 1) would otherwise render out of sequence. Never mutates the stop;
-  // never used by any editable view (2026-09-09 feedback round 2, item 4).
   sortedAttractions(stop: TripStop): PlannedAttraction[] {
-    return [...stop.selectedAttractions].sort((a, b) => {
-      const dateA = a.date || stop.checkIn;
-      const dateB = b.date || stop.checkIn;
-      if (dateA !== dateB) {
-        const [da, ma, ya] = dateA.split('/').map(Number);
-        const [db, mb, yb] = dateB.split('/').map(Number);
-        return new Date(ya, ma - 1, da).getTime() - new Date(yb, mb - 1, db).getTime();
-      }
-      return (a.startTime || '').localeCompare(b.startTime || '');
-    });
+    return sortPlannedByDate(stop); // display-only; never mutates the stop
   }
 
   onAttHover(e: MouseEvent | FocusEvent, att: Attraction): void {

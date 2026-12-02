@@ -1793,10 +1793,6 @@
         <source>No hay elementos para mostrar todavía.</source>
         <target>There's nothing to show yet.</target>
       </trans-unit>
-      <trans-unit id="timeline.daySlideshow" datatype="html">
-        <source>🎬 Presentación del día</source>
-        <target>🎬 Day slideshow</target>
-      </trans-unit>
 
       <!-- ── day-timeline.component: full translation pass ── -->
       <trans-unit id="timeline.flapAriaExpand" datatype="html">
@@ -1842,26 +1838,6 @@
       <trans-unit id="timeline.transportMany" datatype="html">
         <source>transportes</source>
         <target>transports</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeFlight" datatype="html">
-        <source>Vuelo</source>
-        <target>Flight</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeTrain" datatype="html">
-        <source>Tren</source>
-        <target>Train</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeBoat" datatype="html">
-        <source>Barco</source>
-        <target>Boat</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeBus" datatype="html">
-        <source>Bus</source>
-        <target>Bus</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeCar" datatype="html">
-        <source>Auto</source>
-        <target>Car</target>
       </trans-unit>
       <trans-unit id="timeline.tripMap" datatype="html">
         <source>✈️ Ver mapa del viaje</source>
@@ -4242,6 +4218,22 @@
       <trans-unit id="karmaHistory.reason.referralReward" datatype="html">
         <source>Invitación a un amigo</source>
         <target>Friend invitation</target>
+      </trans-unit>
+      <trans-unit id="referralWelcome.close" datatype="html">
+        <source>Cerrar</source>
+        <target>Close</target>
+      </trans-unit>
+      <trans-unit id="referralWelcome.invitedBy" datatype="html">
+        <source><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="{{ h }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> te invitó a unirte a Tripilove,<x id="START_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;em&gt;"/>el planificador de viajes con IA<x id="CLOSE_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;/em&gt;"/></source>
+        <target><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="{{ h }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> invited you to join Tripilove,<x id="START_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;em&gt;"/>the AI trip planner<x id="CLOSE_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;/em&gt;"/></target>
+      </trans-unit>
+      <trans-unit id="referralWelcome.invited" datatype="html">
+        <source>Te invitaron a unirte a Tripilove,<x id="START_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;em&gt;"/>el planificador de viajes con IA<x id="CLOSE_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;/em&gt;"/></source>
+        <target>You've been invited to join Tripilove,<x id="START_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;em&gt;"/>the AI trip planner<x id="CLOSE_EMPHASISED_TEXT" ctype="x-em" equiv-text="&lt;/em&gt;"/></target>
+      </trans-unit>
+      <trans-unit id="referralWelcome.cta" datatype="html">
+        <source>Crear mi cuenta</source>
+        <target>Create my account</target>
       </trans-unit>
       <trans-unit id="referral.invitedBy" datatype="html">
         <source><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/>@<x id="INTERPOLATION" equiv-text="{{ inv.username }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> te invitó a Tripilove</source>
