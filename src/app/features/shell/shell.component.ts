@@ -30,6 +30,7 @@ import { isGiftSession } from '../../core/first-plan/first-plan-session';
 import { TripFullPlanComponent } from '../../shared/trip-full-plan/trip-full-plan.component';
 import { DeviceService } from '../../core/device/device.service';
 import { ReferralService } from '../../core/referral/referral.service';
+import { AuthModalService } from '../../core/auth/auth-modal.service';
 
 @Component({
     selector: 'tb-shell',
@@ -150,6 +151,7 @@ export class ShellComponent {
   protected readonly device = inject(DeviceService);
   private readonly highlightTour = inject(HighlightTourService);
   private readonly referral = inject(ReferralService);
+  private readonly authModal = inject(AuthModalService);
   showAddModal   = signal(false);
   /** City id to pre-fill the add-stop modal with, from `?addCity=` — see the constructor. */
   presetCityId   = signal<string | null>(null);
@@ -184,8 +186,10 @@ export class ShellComponent {
     // /highlights/landing_welcome/status round trip (started by this call) is still
     // in flight — see HighlightTourService.start()'s doc comment.
     effect(() => {
-      // F85: an invite link's welcome popup goes first; the tour starts once it closes.
-      if (!this.auth.isLoggedIn() && !this.auth.sessionMayExist() && this.mode === 'landing' && !this.referral.welcomeCode()) {
+      // F85: an invite link's welcome popup goes first, and its "Crear mi cuenta" opens the auth
+      // modal: the tour waits for both to close (its blocker would cover the register form).
+      if (!this.auth.isLoggedIn() && !this.auth.sessionMayExist() && this.mode === 'landing'
+          && !this.referral.welcomeCode() && !this.authModal.isOpen()) {
         this.highlightTour.start('landing_welcome', { shouldStillShow: () => !this.auth.isLoggedIn() });
       }
     });
