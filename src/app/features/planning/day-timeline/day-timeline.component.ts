@@ -7,7 +7,7 @@ import { TouchDragService } from '../../../core/utils/touch-drag.service';
 import { findScrollableAncestor } from '../../../core/utils/scroll-passthrough.util';
 import { NgClass, NgStyle } from '@angular/common';
 import { TripService } from '../../trip/trip.service';
-import { TripStop, PlannedAttraction, TransitLeg, TransitMode } from '../../../core/models/trip.model';
+import { TripStop, PlannedAttraction, TransitLeg } from '../../../core/models/trip.model';
 import { Attraction } from '../../../core/models/comment.model';
 import { AttractionPreviewPopoverComponent } from '../../shared-trip/attraction-preview-popover.component';
 import { previewCardPosition, previewCardTapPosition } from '../../shared-trip/attraction-preview-position.util';
@@ -29,7 +29,6 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { environment } from '../../../../environments/environment';
 import { plannedDurationMinutes } from '../../../core/utils/planned-duration.util';
 import { LocaleService } from '../../../core/i18n/locale.service';
-import { localizedDescription } from '../../../core/utils/attraction-description.util';
 import { attractionName } from '../../../core/utils/attraction-name.util';
 import { NEW_ATTRACTION_MIME, RESCHEDULE_MIME, NewAttractionDragPayload, RescheduleDragPayload, snapMinutesFromOffset, minutesToHm } from '../../../core/utils/day-timeline-drag.util';
 import { WeatherService } from '../../../core/weather/weather.service';
@@ -116,16 +115,6 @@ function transitIcon(mode: string): string {
   return icons[mode] ?? '🚀';
 }
 
-function transitLabel(mode: TransitMode): string {
-  switch (mode) {
-    case 'flight': return $localize`:@@timeline.modeFlight:Vuelo`;
-    case 'train':  return $localize`:@@timeline.modeTrain:Tren`;
-    case 'boat':   return $localize`:@@timeline.modeBoat:Barco`;
-    case 'bus':    return $localize`:@@timeline.modeBus:Bus`;
-    case 'car':    return $localize`:@@timeline.modeCar:Auto`;
-  }
-}
-
 @Component({
     selector: 'tb-day-timeline',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -144,25 +133,18 @@ function transitLabel(mode: TransitMode): string {
           {{ title() }}
         </div>
         <div class="tl-head-sub">{{ subtitle() }}</div>
-        @if (trip.loadedPlanId() || routeUrl() || blocks().length > 0 || (showPlanSlideshow() && planSlideItems().length > 0)) {
+        @if (trip.loadedPlanId() || routeUrl() || (showPlanSlideshow() && planSlideItems().length > 0)) {
           <div class="tl-head-actions">
             <!-- Two visually-separated clusters: day-scoped actions (this
                  component's own subject) first, then plan-scoped — matches
                  the grouping already implied by the code order, now made
                  visible via .tl-head-actions-group's divider CSS. -->
-            @if (routeUrl() || blocks().length > 0) {
+            @if (routeUrl()) {
               <div class="tl-head-actions-group">
-                @if (routeUrl()) {
-                  <a class="btn-pill btn-outline tl-head-action tl-route-btn" data-testid="maps-link"
-                     [attr.href]="routeUrl()" target="_blank" rel="noopener noreferrer">
-                    <span i18n="@@timeline.dayRoute">🗺️ Ruta del día en Google Maps</span>
-                  </a>
-                }
-                @if (blocks().length > 0) {
-                  <button class="btn-pill btn-outline tl-head-action"
-                          (click)="daySlideshowOpen.set(true)" type="button"
-                          i18n="@@timeline.daySlideshow">🎬 Presentación del día</button>
-                }
+                <a class="btn-pill btn-outline tl-head-action tl-route-btn" data-testid="maps-link"
+                   [attr.href]="routeUrl()" target="_blank" rel="noopener noreferrer">
+                  <span i18n="@@timeline.dayRoute">🗺️ Ruta del día en Google Maps</span>
+                </a>
               </div>
             }
             @if (trip.loadedPlanId() || (showPlanSlideshow() && planSlideItems().length > 0)) {
@@ -292,9 +274,6 @@ function transitLabel(mode: TransitMode): string {
 
   </div>
 
-  @if (daySlideshowOpen()) {
-    <app-plan-slideshow [items]="daySlideItems()" (closed)="daySlideshowOpen.set(false)" />
-  }
   @if (planSlideshowOpen()) {
     <app-plan-slideshow [items]="planSlideItems()" (closed)="planSlideshowOpen.set(false)" />
   }
@@ -366,7 +345,6 @@ export class DayTimelineComponent {
 
   // ── Collapse / expand ─────────────────────────────────────────────────────
   protected readonly collapsed = signal(false);
-  protected readonly daySlideshowOpen  = signal(false);
   protected readonly planSlideshowOpen = signal(false);
   protected readonly draggingEntryId = signal<string | null>(null);
   protected readonly dragPreview = signal<{ top: number; time: string } | null>(null);
@@ -1130,85 +1108,11 @@ export class DayTimelineComponent {
     }
   }
 
-  // ── Slideshow items ───────────────────────────────────────────────────────
-  protected readonly daySlideItems = computed<SlideshowItem[]>(() => {
-    const stop = this.selectedStopForDay();
-    const day  = this.selectedDay();
-    if (!stop || !day) return [];
-
-    const dayTab  = this.days().find(t => t.key === day);
-    const dateStr = dayTab ? this.fmtDate(dayTab.date) : null;
-
-    const attItems: SlideshowItem[] = this.attractionsForDay(stop.selectedAttractions, day)
-      .filter((a: PlannedAttraction) => !!a.startTime)
-      .map((a: PlannedAttraction): SlideshowItem => {
-        const personal = isPersonal(a);
-        const att = resolvePlannedAttraction(stop.cityId, a);
-        const startMin = hmToMin(a.startTime!);
-        const endMin   = a.endTime ? hmToMin(a.endTime) : startMin + (att?.estimatedMinutes ?? 60);
-        const date     = a.date ?? dateStr;
-        return {
-          id:          `att:${a.entryId}`,
-          name:        att ? attractionName(att, this.locale.current()) : '', // no raw id while the city file loads
-          type:        att?.type ?? '',
-          icon:        personal ? activityMeta(a.activityType).icon : typeIcon(att?.type ?? ''),
-          imageUrl:    att?.imageUrl ?? null,
-          description: personal ? null : ((att ? localizedDescription(att, this.locale.current()) : undefined) ?? null),
-          startDate:   date,
-          startTime:   a.startTime!,
-          endDate:     date,
-          endTime:     minToHm(endMin),
-          ...(personal ? { contain: true, bg: activityMeta(a.activityType).bg } : {}),
-        };
-      });
-
-    return [...attItems, ...this.transitSlideItemsForDay(day, stop.cityId)]
-      .sort((a, b) => this.slideSortKey(a) - this.slideSortKey(b));
-  });
-
   protected readonly planSlideItems = computed<SlideshowItem[]>(() => {
     if (!this.showPlanSlideshow()) return [];
     const stops = this.stop() ? [this.stop()!] : this.trip.stops();
     return buildPlanSlideshowItems(stops, this.allTransits(), this.locale.current());
   });
-
-  private transitSlideItemsForDay(day: string, cityId: string): SlideshowItem[] {
-    const items: SlideshowItem[] = [];
-    for (const leg of this.allTransits()) {
-      const isOutgoing = leg.fromCityId === cityId;
-      const isIncoming = leg.toCityId   === cityId;
-      if (!isOutgoing && !isIncoming) continue;
-
-      for (const seg of leg.segments) {
-        if (!seg.departureDate || !seg.departureTime) continue;
-        const depKey = seg.departureDate.slice(0, 5);
-        const arrKey = seg.arrivalDate ? seg.arrivalDate.slice(0, 5) : depKey;
-        if (depKey !== day && arrKey !== day) continue;
-
-        items.push({
-          id:          `transit:${leg.fromCityId}:${leg.toCityId}:${seg.departureDate}:${seg.departureTime}`,
-          name:        `${this.cityLabel(leg.fromCityId)} → ${this.cityLabel(leg.toCityId)}`,
-          type:        transitLabel(seg.mode),
-          icon:        transitIcon(seg.mode),
-          imageUrl:    null,
-          description: null,
-          startDate:   seg.departureDate,
-          startTime:   seg.departureTime,
-          endDate:     seg.arrivalDate || seg.departureDate,
-          endTime:     seg.arrivalTime || null,
-        });
-      }
-    }
-    return items;
-  }
-
-  private slideSortKey(item: SlideshowItem): number {
-    if (!item.startDate || !item.startTime) return Number.MAX_SAFE_INTEGER;
-    const [d, m, y] = item.startDate.split('/').map(Number);
-    const [h, mi]   = item.startTime.split(':').map(Number);
-    const t = new Date(y ?? 0, (m ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0).getTime();
-    return isNaN(t) ? Number.MAX_SAFE_INTEGER : t;
-  }
 
   private fmtDate(d: Date): string {
     return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;

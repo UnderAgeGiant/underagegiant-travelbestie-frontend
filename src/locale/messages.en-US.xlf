@@ -1793,10 +1793,6 @@
         <source>No hay elementos para mostrar todavía.</source>
         <target>There's nothing to show yet.</target>
       </trans-unit>
-      <trans-unit id="timeline.daySlideshow" datatype="html">
-        <source>🎬 Presentación del día</source>
-        <target>🎬 Day slideshow</target>
-      </trans-unit>
 
       <!-- ── day-timeline.component: full translation pass ── -->
       <trans-unit id="timeline.flapAriaExpand" datatype="html">
@@ -1842,26 +1838,6 @@
       <trans-unit id="timeline.transportMany" datatype="html">
         <source>transportes</source>
         <target>transports</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeFlight" datatype="html">
-        <source>Vuelo</source>
-        <target>Flight</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeTrain" datatype="html">
-        <source>Tren</source>
-        <target>Train</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeBoat" datatype="html">
-        <source>Barco</source>
-        <target>Boat</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeBus" datatype="html">
-        <source>Bus</source>
-        <target>Bus</target>
-      </trans-unit>
-      <trans-unit id="timeline.modeCar" datatype="html">
-        <source>Auto</source>
-        <target>Car</target>
       </trans-unit>
       <trans-unit id="timeline.tripMap" datatype="html">
         <source>✈️ Ver mapa del viaje</source>
