@@ -3,6 +3,9 @@
 One line per PR merged to `main` (which Vercel deploys to production), newest first, grouped by merge month.
 **Every PR adds its own line** under the current month's heading (create the heading if it is missing), in the form `- <PR title> (#<number>)`.
 
+## 2026-12
+- feat(ui): referral welcome popup, tappable AI results, no day presentation (#192)
+
 ## 2026-11
 - feat(referrals): invite links, sign-up line and profile card (#191)
 - feat(ai): simple one-step AI planning mode (#190)
