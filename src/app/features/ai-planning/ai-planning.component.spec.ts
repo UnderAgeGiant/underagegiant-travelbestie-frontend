@@ -12,6 +12,8 @@ import { backdropImages } from '../../core/game/runner-backdrop.util';
 import { TripService } from '../trip/trip.service';
 import { Trip } from '../../core/models/trip.model';
 import { TripSuggestion, PlanTripResponse } from '../../core/models/ai.model';
+import { attractionName } from '../../core/utils/attraction-name.util';
+import { LocaleService } from '../../core/i18n/locale.service';
 
 /** Successful AI calls refresh the header balance (GET /karma); flush it, then fail on anything else. */
 function verifyHttp(http: HttpTestingController): void {
@@ -1526,5 +1528,75 @@ describe('AiPlanningComponent — F84 last typed inputs', () => {
     component.planSessionId.set(null);
     component.suggest();
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(expect.objectContaining({ preferences: 'playa', duration: 4, budget: '500' }));
+  });
+});
+
+describe('AiPlanningComponent — F85 AI results rows (day dividers, attraction preview)', () => {
+  let http: HttpTestingController;
+  let fixture: ComponentFixture<AiPlanningComponent>;
+  const realMatchMedia = window.matchMedia;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [AiPlanningComponent],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([])],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AiPlanningComponent);
+    TestBed.inject(AuthService).setTokens('fake-token', { name: 'Ana', email: 'ana@test.com', countryOfResidence: null });
+    // Inserted out of order: day 2 first.
+    fixture.componentInstance.generatedTrip.set({
+      ...TRIP,
+      stops: [{ ...TRIP.stops[0], selectedAttractions: [
+        { entryId: 'e2', attractionId: 'paris_1', date: '02/06/2026', startTime: '09:00' },
+        { entryId: 'e1', attractionId: 'paris_0', date: '01/06/2026', startTime: '10:00' },
+      ] }],
+    } as any);
+    fixture.componentInstance.step.set('result');
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    window.matchMedia = realMatchMedia;
+    jest.useRealTimers();
+    http.match(() => true).forEach(r => r.flush(null));
+  });
+
+  const el = (): HTMLElement => fixture.nativeElement;
+  const attRows = (): HTMLElement[] =>
+    Array.from(el().querySelectorAll<HTMLElement>('.itin-item:not(.itin-item-lodging)'));
+
+  it('renders one day divider between two days', () => {
+    expect(el().querySelectorAll('.itin-day-divider').length).toBe(1);
+    const first = attRows()[0].querySelector('.itin-item-label')!.textContent!.trim();
+    const day1 = (fixture.componentInstance as any).attFor('paris', 'paris_0');
+    expect(first).toBe(attractionName(day1, TestBed.inject(LocaleService).current()));
+  });
+
+  it('opens the attraction preview on hover and closes on leave', () => {
+    jest.useFakeTimers();
+    attRows()[0].dispatchEvent(new MouseEvent('mouseenter'));
+    jest.advanceTimersByTime(150);
+    fixture.detectChanges();
+    expect(el().querySelector('app-attraction-preview-popover')).not.toBeNull();
+
+    attRows()[0].dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(el().querySelector('app-attraction-preview-popover')).toBeNull();
+  });
+
+  it('opens the preview on tap on touch devices', () => {
+    window.matchMedia = ((q: string) => ({
+      matches: q === '(hover: none)', media: q, addEventListener: () => {}, removeEventListener: () => {},
+    })) as any;
+    const label = attRows()[0].querySelector<HTMLElement>('.itin-item-label')!;
+    label.click();
+    fixture.detectChanges();
+    expect(el().querySelector('app-attraction-preview-popover')).not.toBeNull();
+
+    label.click();
+    fixture.detectChanges();
+    expect(el().querySelector('app-attraction-preview-popover')).toBeNull();
   });
 });
