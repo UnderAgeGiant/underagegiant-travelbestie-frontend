@@ -112,7 +112,8 @@ const isPlaceholder = (t?: string | null) => !t?.trim() || PLACEHOLDER.some(re =
 describe('curated attraction data quality gate (2026-10-30)', () => {
   // Pinned counts. A new bad entry raises one → fail. Fixing entries lowers one → lower the number here in the same PR.
   // F86 (2026-12-05) raised all four by exactly the 51 Caribbean cities (+66 / +298 / +31 / +38): photos there are reported, not gated (Manager decision).
-  const BASELINE = { noCoords: 1805, noImage: 1502, placeholderEs: 394, placeholderEn: 350 };
+  // F67 wave 4 (2026-12-05): noCoords −5 (Cenote Ik Kil pinned; four coordinate-less Punta Cana tour-operator entries deactivated). noImage +10: no free photo for Playa Chac Mool, Jardín Botánico Dr. Alfredo Barrera Marín, Playa Los Corales, Playa Arena Gorda, Ojos Indígenas, Laguna Bávaro, Montaña Redonda; wrong-subject photos removed from cancun_10 (satellite), cancun_12 (Mérida collage) and puntacana_33 (El Cortecito: a resort entrance).
+  const BASELINE = { noCoords: 1800, noImage: 1512, placeholderEs: 394, placeholderEn: 350 };
   const scope = Object.values(CURATED_ALL).flat()
     .filter(a => a.active && !a.id.startsWith('ft_') && a.category !== 'event_party');
   const count = (bad: (a: Attraction) => boolean) => scope.filter(bad).length;
