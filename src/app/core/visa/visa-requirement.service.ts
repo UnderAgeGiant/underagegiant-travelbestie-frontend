@@ -4,6 +4,9 @@ import { VisaRequirementResult, categoryFromRaw } from '../models/visa-requireme
 
 type VisaMatrix = typeof VISA_REQUIREMENTS;
 
+/** Only territories under the parent country's own immigration authority belong here. */
+const VISA_PARENT: Record<string, string> = { PR: 'US', VI: 'US' };
+
 @Injectable({ providedIn: 'root' })
 export class VisaRequirementService {
   private readonly matrix = signal<VisaMatrix | null>(null);
@@ -22,8 +25,8 @@ export class VisaRequirementService {
   requirement(homeIso2: string, destIso2: string): VisaRequirementResult | null {
     const matrix = this.matrix();
     if (!matrix) { void this.load(); return null; }
-    const home = homeIso2.toUpperCase();
-    const dest = destIso2.toUpperCase();
+    const home = VISA_PARENT[homeIso2.toUpperCase()] ?? homeIso2.toUpperCase();
+    const dest = VISA_PARENT[destIso2.toUpperCase()] ?? destIso2.toUpperCase();
     const raw = matrix[home]?.[dest];
     if (raw === undefined || raw === '-1') return null;
     const { category, days } = categoryFromRaw(raw);
