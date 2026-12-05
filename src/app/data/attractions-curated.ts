@@ -140110,7 +140110,7 @@ export const CURATED_ALL: CuratedMap = {
       id: "puntacana_3",
       active: true,
       name: "Cabo Engaño",
-      nameEn: "Cabo Engaño Beach",
+      nameEn: "Cape Engaño",
       nativeName: "Cabo Engaño",
       category: "poi",
       type: "Atracción",
