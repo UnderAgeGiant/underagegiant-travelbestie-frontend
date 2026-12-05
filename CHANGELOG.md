@@ -4,7 +4,7 @@ One line per PR merged to `main` (which Vercel deploys to production), newest fi
 **Every PR adds its own line** under the current month's heading (create the heading if it is missing), in the form `- <PR title> (#<number>)`.
 
 ## 2026-12
-- feat(data): 51 Caribbean cities with attractions, photos and names (#PR)
+- feat(data): 51 Caribbean cities with attractions, photos and names (#193)
 - feat(ui): referral welcome popup, tappable AI results, no day presentation (#192)
 
 ## 2026-11
