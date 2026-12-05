@@ -5,7 +5,7 @@ import { VisaRequirementResult, categoryFromRaw } from '../models/visa-requireme
 type VisaMatrix = typeof VISA_REQUIREMENTS;
 
 /** Only territories under the parent country's own immigration authority belong here. */
-export const VISA_PARENT: Record<string, string> = { PR: 'US', VI: 'US' };
+const VISA_PARENT: Record<string, string> = { PR: 'US', VI: 'US' };
 
 @Injectable({ providedIn: 'root' })
 export class VisaRequirementService {
