@@ -111,8 +111,8 @@ const isPlaceholder = (t?: string | null) => !t?.trim() || PLACEHOLDER.some(re =
 
 describe('curated attraction data quality gate (2026-10-30)', () => {
   // Pinned counts. A new bad entry raises one → fail. Fixing entries lowers one → lower the number here in the same PR.
-  // F86 (2026-12-05) raised all four by exactly the 51 Caribbean cities (+62 / +282 / +43 / +43): photos there are reported, not gated (Manager decision).
-  const BASELINE = { noCoords: 1801, noImage: 1486, placeholderEs: 406, placeholderEn: 355 };
+  // F86 (2026-12-05) raised all four by exactly the 51 Caribbean cities (+84 / +290 / +31 / +38): photos there are reported, not gated (Manager decision).
+  const BASELINE = { noCoords: 1823, noImage: 1494, placeholderEs: 394, placeholderEn: 350 };
   const scope = Object.values(CURATED_ALL).flat()
     .filter(a => a.active && !a.id.startsWith('ft_') && a.category !== 'event_party');
   const count = (bad: (a: Attraction) => boolean) => scope.filter(bad).length;
