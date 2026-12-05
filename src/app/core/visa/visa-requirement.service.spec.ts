@@ -43,6 +43,22 @@ describe('VisaRequirementService', () => {
     expect(service.requirement('cl', 'fr')).toEqual(service.requirement('CL', 'FR'));
   });
 
+  it('uses the US rule for Puerto Rico and the US Virgin Islands', () => {
+    expect(service.requirement('CL', 'PR')).toEqual({ raw: 'eta', category: 'eta', days: null });
+    expect(service.requirement('cl', 'vi')).toEqual({ raw: 'eta', category: 'eta', days: null });
+  });
+
+  it('treats US -> PR as domestic (no badge)', () => {
+    expect(service.requirement('US', 'PR')).toBeNull();
+    expect(service.requirement('PR', 'VI')).toBeNull();
+  });
+
+  it('stays silent for territories with their own regime', () => {
+    for (const t of ['AW', 'CW', 'SX', 'MF', 'BQ', 'KY', 'TC', 'VG', 'AI', 'MQ', 'GP', 'BL']) {
+      expect(service.requirement('CL', t)).toBeNull();
+    }
+  });
+
   describe('lazy matrix', () => {
     const CL_FR = { raw: '90', category: 'visa_free_days', days: 90 };
 
