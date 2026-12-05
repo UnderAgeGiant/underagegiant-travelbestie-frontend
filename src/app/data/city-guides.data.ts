@@ -5,7 +5,7 @@ export interface CityGuideEntry {
   slug: string;
   cityId: string;
   displayName: string;
-  wave: 1 | 2 | 3;
+  wave: 1 | 2 | 3 | 4;
   timeZone: string;        // IANA — used for the "diferencia horaria con Chile" fact
   reviewed: boolean;       // owner-approved copy; only reviewed guides can be indexed
   domestic?: true;         // Chilean city: no "desde Chile" framing, no facts box, no visa FAQ
@@ -1103,6 +1103,82 @@ export const CITY_GUIDES: CityGuideEntry[] = [
       {
         q: '¿Qué glaciares puedo visitar desde Punta Arenas?',
         a: 'El Glaciar Grey está dentro de Torres del Paine, y los glaciares Balmaceda y Serrano se visitan en navegación desde Puerto Natales. El Glaciar Perito Moreno queda en Argentina, a aprox. 500 km por carretera vía El Calafate: es un viaje de varios días y se recomienda dormir al menos una noche allá.',
+      },
+    ],
+  },
+  {
+    slug: 'cancun',
+    cityId: 'cancun',
+    displayName: 'Cancún',
+    wave: 4,
+    timeZone: 'America/Cancun',
+    reviewed: false,
+    intro:
+      'Cancún combina playas de arena blanca en el Caribe mexicano con sitios mayas y una laguna de manglares. En la Zona Hotelera están Playa Delfines, Playa Tortugas, la zona arqueológica El Rey y el Museo Maya de Cancún; frente a la costa, el Museo Subacuático de Arte y, en ferry, Isla Mujeres. En el centro de la ciudad, el Mercado 28 y el Parque de las Palapas muestran el Cancún de todos los días.',
+    bestTime:
+      'De diciembre a abril es la temporada seca, con menos lluvia y humedad. La temporada de huracanes del Atlántico va de junio a noviembre, y la llegada de sargazo a las playas varía de un año a otro.',
+    gettingThere:
+      'Desde Santiago hay vuelos directos de aprox. 8 horas, con pocas frecuencias a la semana; también hay opciones con escala. Del aeropuerto internacional de Cancún a la Zona Hotelera o al centro se llega en bus, transfer o taxi autorizado.',
+    tips: [
+      'Las playas de México son públicas: puedes bañarte en cualquiera aunque esté frente a un hotel, entrando por los accesos públicos.',
+      'En las playas del lado del mar abierto, como Playa Delfines, suele haber oleaje fuerte: respeta las banderas de los salvavidas.',
+      'Para Isla Mujeres hay ferris desde Playa Tortugas y otros muelles de la Zona Hotelera y del centro.',
+      'Para Chichén Itzá sal temprano: el sitio es amplio, tiene poca sombra y el viaje por carretera es largo.',
+    ],
+    faq: [
+      {
+        q: '¿Cuántos días necesito para conocer Cancún?',
+        a: 'Con 4 días recorres las playas de la Zona Hotelera, el Museo Maya de Cancún y haces una salida a Isla Mujeres. Con una semana puedes sumar excursiones a Chichén Itzá, Tulum o Isla Holbox.',
+      },
+      {
+        q: '¿Necesito visa para viajar a Cancún desde Chile?',
+        a: 'Los chilenos pueden ingresar a México sin visa por estadías turísticas; confirma los requisitos vigentes antes de viajar.',
+      },
+      {
+        q: '¿Se puede ir a Chichén Itzá desde Cancún en un día?',
+        a: 'Sí, pero es una excursión de día completo: son aprox. 2,5 a 3 horas por carretera en cada sentido. Muchos tours la combinan con el Cenote Ik Kil y la ciudad de Valladolid.',
+      },
+      {
+        q: '¿Qué otras excursiones puedo hacer desde Cancún?',
+        a: 'Hacia el sur están Puerto Morelos, Playa del Carmen y las ruinas de Tulum, frente al mar. Hacia el norte, Isla Contoy, en barco, e Isla Holbox, en ferry desde Chiquilá.',
+      },
+    ],
+  },
+  {
+    slug: 'punta-cana',
+    cityId: 'puntacana',
+    displayName: 'Punta Cana',
+    wave: 4,
+    timeZone: 'America/Santo_Domingo',
+    reviewed: false,
+    intro:
+      'Punta Cana está en el extremo oriental de República Dominicana, con una larga costa de playas de arena blanca y palmeras. Entre las más conocidas están Playa Bávaro, Playa Los Corales y Playa El Cortecito; hacia el sur, en Cap Cana, están Playa Juanillo y el Hoyo Azul, y cerca del aeropuerto, las lagunas de agua dulce de la Reserva Ecológica Ojos Indígenas.',
+    bestTime:
+      'De diciembre a abril hay menos lluvia y humedad. La temporada de huracanes del Atlántico va de junio a noviembre.',
+    gettingThere:
+      'Desde Santiago hay vuelos directos de aprox. 7 a 8 horas, con pocas frecuencias a la semana; también hay opciones con escala. Del aeropuerto internacional de Punta Cana a los hoteles de Bávaro y Cap Cana se llega en transfer o taxi.',
+    tips: [
+      'La zona hotelera es extensa y el transporte público es escaso: para moverte entre playas usa taxi o reserva traslados.',
+      'Las excursiones a Isla Saona salen desde Bayahíbe, a aprox. 1,5 horas por carretera; reserva con tiempo y lleva protector solar.',
+      'En República Dominicana se usa el peso dominicano; muchos servicios turísticos también aceptan dólares estadounidenses.',
+      'El sol del Caribe es intenso todo el año: busca sombra al mediodía y lleva agua.',
+    ],
+    faq: [
+      {
+        q: '¿Cuántos días necesito para conocer Punta Cana?',
+        a: 'Con 4 o 5 días alcanzas a disfrutar las playas y hacer una o dos excursiones, como Isla Saona. Con una semana puedes sumar Santo Domingo o el Parque nacional Los Haitises.',
+      },
+      {
+        q: '¿Necesito visa para viajar a Punta Cana desde Chile?',
+        a: 'Los chilenos pueden ingresar a República Dominicana sin visa por estadías turísticas; confirma los requisitos vigentes antes de viajar.',
+      },
+      {
+        q: '¿Se puede visitar Santo Domingo desde Punta Cana en un día?',
+        a: 'Sí, pero es una excursión de día completo: son aprox. 2,5 a 3 horas por carretera en cada sentido. En la Ciudad Colonial están la Catedral primada de América, el Alcázar de Colón y la Fortaleza Ozama.',
+      },
+      {
+        q: '¿Qué otras excursiones puedo hacer desde Punta Cana?',
+        a: 'Las más populares son Isla Saona e Isla Catalina, en barco desde Bayahíbe o La Romana, y Altos de Chavón. Hacia el norte, en Miches, está el mirador de Montaña Redonda.',
       },
     ],
   },
