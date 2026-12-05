@@ -112,8 +112,8 @@ const isPlaceholder = (t?: string | null) => !t?.trim() || PLACEHOLDER.some(re =
 describe('curated attraction data quality gate (2026-10-30)', () => {
   // Pinned counts. A new bad entry raises one → fail. Fixing entries lowers one → lower the number here in the same PR.
   // F86 (2026-12-05) raised all four by exactly the 51 Caribbean cities (+66 / +298 / +31 / +38): photos there are reported, not gated (Manager decision).
-  // F67 wave 4 (2026-12-05): Cancún fixed one noCoords (Cenote Ik Kil) and added two entries with no free photo (Playa Chac Mool, Jardín Botánico Dr. Alfredo Barrera Marín).
-  const BASELINE = { noCoords: 1804, noImage: 1504, placeholderEs: 394, placeholderEn: 350 };
+  // F67 wave 4 (2026-12-05): Cancún fixed one noCoords (Cenote Ik Kil) and added two entries with no free photo (Playa Chac Mool, Jardín Botánico Dr. Alfredo Barrera Marín); Punta Cana added five (Los Corales, Arena Gorda, Ojos Indígenas, Laguna Bávaro, Montaña Redonda).
+  const BASELINE = { noCoords: 1804, noImage: 1509, placeholderEs: 394, placeholderEn: 350 };
   const scope = Object.values(CURATED_ALL).flat()
     .filter(a => a.active && !a.id.startsWith('ft_') && a.category !== 'event_party');
   const count = (bad: (a: Attraction) => boolean) => scope.filter(bad).length;
