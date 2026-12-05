@@ -1112,7 +1112,7 @@ export const CITY_GUIDES: CityGuideEntry[] = [
     displayName: 'Cancún',
     wave: 4,
     timeZone: 'America/Cancun',
-    reviewed: false,
+    reviewed: true,
     intro:
       'Cancún combina playas de arena blanca en el Caribe mexicano con sitios mayas y una laguna de manglares. En la Zona Hotelera están Playa Delfines, Playa Tortugas, la zona arqueológica El Rey y el Museo Maya de Cancún; frente a la costa, el Museo Subacuático de Arte y, en ferry, Isla Mujeres. En el centro de la ciudad, el Mercado 28 y el Parque de las Palapas muestran el Cancún de todos los días.',
     bestTime:
@@ -1150,7 +1150,7 @@ export const CITY_GUIDES: CityGuideEntry[] = [
     displayName: 'Punta Cana',
     wave: 4,
     timeZone: 'America/Santo_Domingo',
-    reviewed: false,
+    reviewed: true,
     intro:
       'Punta Cana está en el extremo oriental de República Dominicana, con una larga costa de playas de arena blanca y palmeras. Entre las más conocidas están Playa Bávaro, Playa Los Corales y Playa El Cortecito; hacia el sur, en Cap Cana, están Playa Juanillo y el Hoyo Azul, y cerca del aeropuerto, las lagunas de agua dulce de la Reserva Ecológica Ojos Indígenas.',
     bestTime:
