@@ -33,13 +33,16 @@ import { citySlugFromPath, isCrawler, isKnownRoute, legacyShareTarget, pickLocal
 // here makes that impossible instead of relying on Vercel's rewrite semantics. (Covered by
 // src/edge/middleware-config.spec.ts.)
 export const config = {
-  matcher: ['/((?!api/|_vercel/|.*\\.[^/]+$).*)'],
+  matcher: ['/((?!api/|_vercel/|.*\\.[^/]+$).*)', '/\\.well-known/(.*)'],
 };
 
 const NO_STORE = 'private, no-store';
 
 export default async function middleware(request: Request): Promise<Response> {
   const url = new URL(request.url);
+
+  // 0. /.well-known/* (agent/ARD probes): a plain 404, not the SPA shell (which parses as malformed JSON).
+  if (url.pathname.startsWith('/.well-known/')) return new Response('Not found', { status: 404 });
 
   // 1. Legacy `/?share=<id>` links → the real /shared/<id> URL (permanent).
   if (url.pathname === '/') {

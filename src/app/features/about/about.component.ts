@@ -11,7 +11,7 @@ import { AboutContentComponent } from './about-content.component';
     <div class="about-page">
       <app-nav (logoClick)="goHome()" />
 
-      <app-about-content (startPlanning)="goHome()" />
+      <main><app-about-content (startPlanning)="goHome()" /></main>
     </div>
   `,
 })

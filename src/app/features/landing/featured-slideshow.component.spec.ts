@@ -17,6 +17,7 @@ describe('FeaturedSlideshowComponent — "Destacado" badge', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [FeaturedSlideshowComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -58,5 +59,55 @@ describe('FeaturedSlideshowComponent — "Destacado" badge', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.s2-featured-badge')).toBeNull();
+  });
+});
+
+describe('FeaturedSlideshowComponent — nearby-slide loading', () => {
+  it('renders a cover <img> only for the active slide and its neighbours', () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [FeaturedSlideshowComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const httpMock = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(FeaturedSlideshowComponent);
+    const comp = fixture.componentInstance as any;
+    jest.spyOn(comp, 'coverUrl').mockReturnValue('https://upload.wikimedia.org/wikipedia/commons/a/ab/X.jpg');
+    comp.activeIdx.set(2);
+    fixture.detectChanges();
+    const trips = [1, 2, 3, 4, 5].map(n => ({ ...TRIP, id: `share-${n}`, tripName: `Viaje ${n}` }));
+    httpMock.expectOne(req => req.url.endsWith('/featured')).flush(trips);
+    fixture.detectChanges();
+    comp.ngOnDestroy();
+
+    const withImg = Array.from(fixture.nativeElement.querySelectorAll('.s2-slide') as NodeListOf<HTMLElement>)
+      .flatMap((s, i) => (s.querySelector('img') ? [i] : []));
+    expect(withImg).toEqual([1, 2, 3]);
+    httpMock.verify();
+  });
+});
+
+describe('FeaturedSlideshowComponent — dot names (a11y)', () => {
+  it('names every dot with its plan and marks the active one', () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [FeaturedSlideshowComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const httpMock = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(FeaturedSlideshowComponent);
+    fixture.detectChanges();
+    const trips = [1, 2, 3, 4, 5].map(n => ({ ...TRIP, id: `share-${n}`, tripName: `Viaje ${n}` }));
+    httpMock.expectOne(req => req.url.endsWith('/featured')).flush(trips);
+    fixture.detectChanges();
+    (fixture.componentInstance as any).ngOnDestroy();
+
+    const dots = Array.from(fixture.nativeElement.querySelectorAll('.s2-dot')) as HTMLElement[];
+    expect(dots).toHaveLength(5);
+    expect(dots[1].getAttribute('aria-label')).toBe('Ver plan 2 de 5: Viaje 2');
+    expect(dots[0].getAttribute('aria-current')).toBe('true');
+    expect(dots[1].hasAttribute('aria-current')).toBe(false);
   });
 });

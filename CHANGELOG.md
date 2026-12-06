@@ -5,6 +5,7 @@ One line per PR merged to `main` (which Vercel deploys to production), newest fi
 
 ## 2026-12
 - feat(auth): send Turnstile tokens to the backend (#196)
+- feat(landing): PageSpeed fixes — nearby slides, on-demand Turnstile, image proxy, a11y (#195)
 - feat(city-guides): Cancún and Punta Cana guides (#194)
 - feat(data): 51 Caribbean cities with attractions, photos and names (#193)
 - feat(ui): referral welcome popup, tappable AI results, no day presentation (#192)

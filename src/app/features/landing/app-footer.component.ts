@@ -32,23 +32,23 @@ const FOOTER_PER_CONTINENT = 3;
 
   <nav class="landing-footer-nav" aria-label="Footer navigation">
     <div class="landing-footer-col">
-      <h3 class="landing-footer-col-head" i18n="@@landing.footerColApp">Aplicación</h3>
+      <h2 class="landing-footer-col-head" i18n="@@landing.footerColApp">Aplicación</h2>
       <a class="landing-footer-link" href="/" i18n="@@landing.footerLinkExplore">Explorar</a>
       <a class="landing-footer-link" href="/" i18n="@@landing.footerLinkMyTrips">Mis viajes</a>
       <a class="landing-footer-link" href="/" i18n="@@landing.footerLinkShared">Compartidos</a>
     </div>
     <div class="landing-footer-col">
-      <h3 class="landing-footer-col-head" i18n="@@landing.footerColAbout">Nosotros</h3>
+      <h2 class="landing-footer-col-head" i18n="@@landing.footerColAbout">Nosotros</h2>
       <a class="landing-footer-link" routerLink="/about" i18n="@@landing.footerLinkAbout">Sobre Tripilove</a>
     </div>
     <div class="landing-footer-col">
-      <h3 class="landing-footer-col-head" i18n="@@landing.footerColLegal">Legal</h3>
+      <h2 class="landing-footer-col-head" i18n="@@landing.footerColLegal">Legal</h2>
       <a class="landing-footer-link" routerLink="/privacy" i18n="@@landing.footerLinkPrivacy">Política de privacidad</a>
       <a class="landing-footer-link" routerLink="/terms"   i18n="@@landing.footerLinkTerms">Términos de servicio</a>
     </div>
     @if (showGuides() && guideBlocks.length) {
       <div class="landing-footer-col">
-        <h3 class="landing-footer-col-head" i18n="@@landing.footerGuides">Guías de destinos</h3>
+        <h2 class="landing-footer-col-head" i18n="@@landing.footerGuides">Guías de destinos</h2>
         @for (b of guideBlocks; track b.continent) {
           <div class="landing-footer-continent" [attr.data-continent]="b.continent">
             <a class="landing-footer-continent-head" routerLink="/guides" [fragment]="b.continent">{{ b.label }}</a>

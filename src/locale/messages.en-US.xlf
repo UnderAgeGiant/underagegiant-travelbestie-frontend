@@ -90,6 +90,10 @@
         <source>No pudimos verificar la seguridad. Inténtalo en unos minutos.</source>
         <target>We couldn't run the security check. Please try again in a few minutes.</target>
       </trans-unit>
+      <trans-unit id="auth.turnstileLoadError" datatype="html">
+        <source>No pudimos cargar la verificación. Desactiva el bloqueador de anuncios o recarga la página.</source>
+        <target>We couldn't load the verification. Turn off your ad blocker or reload the page.</target>
+      </trans-unit>
       <trans-unit id="nav.guidePromoLabel" datatype="html">
         <source>Guía de destino a:</source>
         <target>Destination guide:</target>
@@ -2688,6 +2692,14 @@
       <trans-unit id="feed.heartOff" datatype="html">
         <source>Guardar en favoritos</source>
         <target>Save to favorites</target>
+      </trans-unit>
+      <trans-unit id="slider.dotLabel" datatype="html">
+        <source>Ver foto <x id="n" equiv-text="i + 1"/> de <x id="total" equiv-text="SLIDES.length"/>: <x id="city" equiv-text="SLIDES[i].city"/></source>
+        <target>Show photo <x id="n" equiv-text="i + 1"/> of <x id="total" equiv-text="SLIDES.length"/>: <x id="city" equiv-text="SLIDES[i].city"/></target>
+      </trans-unit>
+      <trans-unit id="landing.featuredDotLabel" datatype="html">
+        <source>Ver plan <x id="n" equiv-text="i + 1"/> de <x id="total" equiv-text="this.trips().length"/>: <x id="name" equiv-text="name"/></source>
+        <target>Show plan <x id="n" equiv-text="i + 1"/> of <x id="total" equiv-text="this.trips().length"/>: <x id="name" equiv-text="name"/></target>
       </trans-unit>
       <trans-unit id="feed.pageLabel" datatype="html">
         <source>Página <x id="page" equiv-text="p + 1"/> de <x id="total" equiv-text="this.pageCount()"/></source>

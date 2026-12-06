@@ -4,6 +4,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
 import { PlanTripRequest } from '../models/ai.model';
+import type { FeaturedTrip } from '../models/featured-trip.model';
 
 describe('ApiService (useMocks=true)', () => {
   let service: ApiService;
@@ -833,5 +834,69 @@ describe('ApiService.getKarmaPackages — real mode (C6)', () => {
     http.expectOne('http://localhost:3000/karma/packages').flush('boom', { status: 500, statusText: 'Server Error' });
     service.getKarmaPackages().subscribe();
     http.expectOne('http://localhost:3000/karma/packages').flush({ packages: [] });
+  });
+});
+
+describe('ApiService.getFeatured() — per-session cache (F87)', () => {
+  const KEY = 'tb:featured:cache';
+  const trip = (id: string) => ({ id, tripName: id }) as unknown as FeaturedTrip;
+  let service: ApiService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    localStorage.removeItem(KEY);
+    sessionStorage.removeItem(KEY);
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr()), provideHttpClientTesting()] });
+    service = TestBed.inject(ApiService);
+    http = TestBed.inject(HttpTestingController);
+    jest.spyOn(service as any, 'useMocks', 'get').mockReturnValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    http.verify();
+    localStorage.removeItem(KEY);
+    sessionStorage.removeItem(KEY);
+  });
+
+  it('serves a sessionStorage entry without HTTP', () => {
+    sessionStorage.setItem(KEY, JSON.stringify([trip('a')]));
+    let got: FeaturedTrip[] = [];
+    service.getFeatured().subscribe(r => (got = r));
+    expect(got.map(t => t.id)).toEqual(['a']);
+    http.expectNone(r => r.url.endsWith('/featured'));
+  });
+
+  it('writes the network result to sessionStorage, never localStorage', () => {
+    service.getFeatured().subscribe();
+    http.expectOne(r => r.url.endsWith('/featured')).flush([trip('b')]);
+    expect(JSON.parse(sessionStorage.getItem(KEY)!).map((t: FeaturedTrip) => t.id)).toEqual(['b']);
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('removes a leftover 24 h localStorage entry and does not serve it', () => {
+    localStorage.setItem(KEY, JSON.stringify({ data: [trip('old')], ts: Date.now() }));
+    let got: FeaturedTrip[] = [];
+    service.getFeatured().subscribe(r => (got = r));
+    expect(localStorage.getItem(KEY)).toBeNull();
+    http.expectOne(r => r.url.endsWith('/featured')).flush([trip('new')]);
+    expect(got.map(t => t.id)).toEqual(['new']);
+  });
+
+  it('still serves the session cache when the localStorage cleanup throws', () => {
+    sessionStorage.setItem(KEY, JSON.stringify([trip('a')]));
+    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => { throw new Error('blocked'); });
+    let got: FeaturedTrip[] = [];
+    service.getFeatured().subscribe(r => (got = r));
+    expect(got.map(t => t.id)).toEqual(['a']);
+    http.expectNone(r => r.url.endsWith('/featured'));
+  });
+
+  it('falls through to the network when storage throws', () => {
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    let got: FeaturedTrip[] = [];
+    service.getFeatured().subscribe(r => (got = r));
+    http.expectOne(r => r.url.endsWith('/featured')).flush([trip('c')]);
+    expect(got.map(t => t.id)).toEqual(['c']);
   });
 });
