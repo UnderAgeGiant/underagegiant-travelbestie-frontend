@@ -57,6 +57,7 @@ import { PlanActionsMenuComponent } from '../plan-actions-menu/plan-actions-menu
                   (click)="facade.langOpen.set(!facade.langOpen())"
                   i18n-aria-label="@@nav.langSwitch" aria-label="Cambiar idioma">
             <img [src]="facade.locale.current() === 'es-CL' ? 'https://flagcdn.com/w20/cl.jpg' : 'https://flagcdn.com/w20/us.jpg'"
+             [attr.srcset]="facade.locale.current() === 'es-CL' ? 'https://flagcdn.com/w40/cl.jpg 2x' : 'https://flagcdn.com/w40/us.jpg 2x'" width="20" height="15"
                  [alt]="facade.locale.current() === 'es-CL' ? 'ES' : 'EN'"
                  class="lang-nav-flag" />
             <span>{{ facade.locale.current() === 'es-CL' ? 'ES' : 'EN' }}</span>
@@ -68,13 +69,13 @@ import { PlanActionsMenuComponent } from '../plan-actions-menu/plan-actions-menu
               <button class="lang-drop-item" type="button"
                       [class.active]="facade.locale.current() === 'es-CL'"
                       (click)="facade.switchLocale('es-CL')">
-                <img src="https://flagcdn.com/w20/cl.jpg" alt="ES" class="lang-nav-flag" />
+                <img src="https://flagcdn.com/w20/cl.jpg" srcset="https://flagcdn.com/w40/cl.jpg 2x" width="20" height="15" alt="ES" class="lang-nav-flag" />
                 <span>Español</span>
               </button>
               <button class="lang-drop-item" type="button"
                       [class.active]="facade.locale.current() === 'en-US'"
                       (click)="facade.switchLocale('en-US')">
-                <img src="https://flagcdn.com/w20/us.jpg" alt="EN" class="lang-nav-flag" />
+                <img src="https://flagcdn.com/w20/us.jpg" srcset="https://flagcdn.com/w40/us.jpg 2x" width="20" height="15" alt="EN" class="lang-nav-flag" />
                 <span>English</span>
               </button>
             </div>

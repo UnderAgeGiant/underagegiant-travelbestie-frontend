@@ -86,3 +86,27 @@ describe('FeaturedSlideshowComponent — nearby-slide loading', () => {
     httpMock.verify();
   });
 });
+
+describe('FeaturedSlideshowComponent — dot names (a11y)', () => {
+  it('names every dot with its plan and marks the active one', () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [FeaturedSlideshowComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const httpMock = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(FeaturedSlideshowComponent);
+    fixture.detectChanges();
+    const trips = [1, 2, 3, 4, 5].map(n => ({ ...TRIP, id: `share-${n}`, tripName: `Viaje ${n}` }));
+    httpMock.expectOne(req => req.url.endsWith('/featured')).flush(trips);
+    fixture.detectChanges();
+    (fixture.componentInstance as any).ngOnDestroy();
+
+    const dots = Array.from(fixture.nativeElement.querySelectorAll('.s2-dot')) as HTMLElement[];
+    expect(dots).toHaveLength(5);
+    expect(dots[1].getAttribute('aria-label')).toBe('Ver plan 2 de 5: Viaje 2');
+    expect(dots[0].getAttribute('aria-current')).toBe('true');
+    expect(dots[1].hasAttribute('aria-current')).toBe(false);
+  });
+});

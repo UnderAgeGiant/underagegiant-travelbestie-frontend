@@ -240,3 +240,22 @@ describe('NavDesktopComponent — "Mi perfil" needs a username', () => {
     expect(i).toBeLessThan(l.findIndex(t => t.includes('Configuración de cuenta')));
   });
 });
+
+describe('NavDesktopComponent — language flags are sized (a11y/CLS)', () => {
+  it('every flag has width/height and a 2x srcset', () => {
+    TestBed.configureTestingModule({
+      imports: [NavDesktopComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(NavDesktopComponent);
+    TestBed.inject(NavFacadeService).langOpen.set(true);
+    fixture.detectChanges();
+    const flags = Array.from(fixture.nativeElement.querySelectorAll('img.lang-nav-flag')) as HTMLImageElement[];
+    expect(flags.length).toBeGreaterThan(0);
+    for (const img of flags) {
+      expect(img.getAttribute('width')).toBe('20');
+      expect(img.getAttribute('height')).toBe('15');
+      expect(img.getAttribute('srcset')).toContain('flagcdn.com/w40/');
+    }
+  });
+});

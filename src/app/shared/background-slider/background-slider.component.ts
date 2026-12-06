@@ -44,7 +44,8 @@ export const SLIDES: Slide[] = [
       </div>
       <div class="slider-dots">
         @for (slide of slides; track $index) {
-          <button [class]="'slider-dot' + (activeIdx() === $index ? ' active' : '')"
+          <button type="button" [class]="'slider-dot' + (activeIdx() === $index ? ' active' : '')"
+                  [attr.aria-label]="dotLabel($index)" [attr.aria-current]="activeIdx() === $index ? 'true' : null"
                   (click)="dotClick.emit($index)"></button>
         }
       </div>
@@ -57,4 +58,8 @@ export class BackgroundSliderComponent {
   readonly slides = SLIDES;
   protected readonly srcsets = SLIDES.map(s => ([640, 1280, 1920] as const).map(w => `${sizedImageUrl(s.url, w)} ${w}w`).join(', '));
   protected readonly loaded = seenNearSlides(this.activeIdx, () => SLIDES.length);
+
+  protected dotLabel(i: number): string {
+    return $localize`:@@slider.dotLabel:Ver foto ${i + 1}:n: de ${SLIDES.length}:total:: ${SLIDES[i].city}:city:`;
+  }
 }

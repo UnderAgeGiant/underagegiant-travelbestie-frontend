@@ -2681,6 +2681,14 @@
         <source>Guardar en favoritos</source>
         <target>Save to favorites</target>
       </trans-unit>
+      <trans-unit id="slider.dotLabel" datatype="html">
+        <source>Ver foto <x id="n" equiv-text="i + 1"/> de <x id="total" equiv-text="SLIDES.length"/>: <x id="city" equiv-text="SLIDES[i].city"/></source>
+        <target>Show photo <x id="n" equiv-text="i + 1"/> of <x id="total" equiv-text="SLIDES.length"/>: <x id="city" equiv-text="SLIDES[i].city"/></target>
+      </trans-unit>
+      <trans-unit id="landing.featuredDotLabel" datatype="html">
+        <source>Ver plan <x id="n" equiv-text="i + 1"/> de <x id="total" equiv-text="this.trips().length"/>: <x id="name" equiv-text="name"/></source>
+        <target>Show plan <x id="n" equiv-text="i + 1"/> of <x id="total" equiv-text="this.trips().length"/>: <x id="name" equiv-text="name"/></target>
+      </trans-unit>
       <trans-unit id="feed.pageLabel" datatype="html">
         <source>Página <x id="page" equiv-text="p + 1"/> de <x id="total" equiv-text="this.pageCount()"/></source>
         <target>Page <x id="page" equiv-text="p + 1"/> of <x id="total" equiv-text="this.pageCount()"/></target>

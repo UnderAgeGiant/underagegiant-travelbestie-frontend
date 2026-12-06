@@ -5,6 +5,7 @@
   --cream: oklch(98% .01 80);
   --lav: oklch(88% .06 290);
   --lav-d: oklch(55% .16 290);
+  --lav-ink: oklch(46% .16 290);   /* text on --lav (4.5:1+); --lav-d stays the brand accent */
   --peach: oklch(91% .07 50);
   --peach-d: oklch(62% .15 50);
   --mint: oklch(91% .07 160);
@@ -54,7 +55,7 @@ input, select, textarea { font-family: 'DM Sans', sans-serif; }
 .btn-primary { background: var(--lav-d); color: #fff; }
 .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 4px 14px oklch(55% .16 290/.3); }
 .btn-primary:disabled, .btn-primary[disabled] { opacity: .5; cursor: not-allowed; transform: none; filter: none; box-shadow: none; }
-.btn-ghost { background: var(--lav); color: var(--lav-d); }
+.btn-ghost { background: var(--lav); color: var(--lav-ink); }
 .btn-ghost:hover { background: var(--lav-d); color: #fff; }
 .btn-outline { background: #fff; color: var(--t1); border: 1.5px solid var(--border); }
 .btn-outline:hover { border-color: var(--lav-d); color: var(--lav-d); }
@@ -358,7 +359,7 @@ app-nav { display: block; }
 .bg-caption-city { font-family: 'Cormorant Garamond', serif; font-size: 52px; font-weight: 300; letter-spacing: -2px; color: #fff; line-height: 1; animation: captionUp .5s .07s ease both; }
 .bg-caption-country { font-size: 15px; color: oklch(100% 0 0/.7); margin-top: 6px; animation: captionUp .5s .14s ease both; }
 .slider-dots { position: absolute; bottom: 32px; right: 40px; display: flex; gap: 7px; z-index: 3; }
-.slider-dot { width: 7px; height: 7px; border-radius: 50%; background: oklch(100% 0 0/.4); cursor: pointer; transition: all .3s; border: none; }
+.slider-dot { position: relative; padding: 0; width: 7px; height: 7px; border-radius: 50%; background: oklch(100% 0 0/.4); cursor: pointer; transition: all .3s; border: none; }
 .slider-dot.active { background: #fff; width: 22px; border-radius: 4px; }
 
 /* WELCOME */
@@ -1570,7 +1571,10 @@ app-nav { display: block; }
 .s2-caption-country { font-size: 14px; color: oklch(100% 0 0/.65); margin-top: 5px; }
 
 .s2-dots  { position: absolute; bottom: clamp(24px,4vw,40px); right: clamp(24px,4vw,40px); display: flex; gap: 7px; z-index: 5; }
-.s2-dot   { width: 7px; height: 7px; border-radius: 50%; background: oklch(100% 0 0/.4); border: none; cursor: pointer; transition: all .3s; }
+.s2-dot   { position: relative; padding: 0; width: 7px; height: 7px; border-radius: 50%; background: oklch(100% 0 0/.4); border: none; cursor: pointer; transition: all .3s; }
+/* Invisible 24px hit area around the 7px dot. Touch: gap 17px so neighbouring hit areas don't overlap (WCAG 2.5.8). */
+.slider-dot::after, .s2-dot::after { content: ''; position: absolute; inset: -9px; }
+@media (pointer: coarse) { .slider-dots, .s2-dots { gap: 17px; } }
 .s2-dot.active { background: #fff; width: 22px; border-radius: 4px; }
 
 .s2-arrows { position: absolute; top: 50%; right: 20px; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 5; }

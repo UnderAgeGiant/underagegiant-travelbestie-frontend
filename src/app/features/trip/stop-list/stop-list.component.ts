@@ -141,7 +141,7 @@ import { TripCardService } from '../../trip-card/trip-card.service';
         @if (trip.stops().length === 0) {
           <div style="padding:24px 8px;text-align:center">
             <div style="font-size:34px;margin-bottom:10px;animation:float 3s ease-in-out infinite">🗺️</div>
-            <div style="font-size:12px;color:var(--t3);line-height:1.6">
+            <div style="font-size:12px;color:var(--t2);line-height:1.6">
               <span i18n="@@stopList.emptyLine1">Busca una ciudad arriba</span><br/>
               <span i18n="@@stopList.emptyOr">o haz clic en</span> <strong i18n="@@stopList.emptyAddBtn">+ Agregar destino</strong>
             </div>

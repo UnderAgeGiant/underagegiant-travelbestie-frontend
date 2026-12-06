@@ -55,7 +55,8 @@ import { seenNearSlides } from '../../core/utils/near-slide.util';
 @if (trips().length > 1) {
   <div class="s2-dots">
     @for (trip of trips(); track trip.id; let i = $index) {
-      <button [class]="'s2-dot' + (activeIdx() === i ? ' active' : '')"
+      <button type="button" [class]="'s2-dot' + (activeIdx() === i ? ' active' : '')"
+              [attr.aria-label]="dotLabel(i, trip.tripName)" [attr.aria-current]="activeIdx() === i ? 'true' : null"
               (click)="goTo(i)"></button>
     }
   </div>
@@ -109,6 +110,9 @@ export class FeaturedSlideshowComponent implements OnInit, OnDestroy {
     this.resetTimer();
   }
   protected prev(): void { this.goTo(this.activeIdx() - 1); }
+  protected dotLabel(i: number, name: string): string {
+    return $localize`:@@landing.featuredDotLabel:Ver plan ${i + 1}:n: de ${this.trips().length}:total:: ${name}:name:`;
+  }
   protected next(): void { this.goTo(this.activeIdx() + 1); }
 
   protected goToShared(shareId: string): void {

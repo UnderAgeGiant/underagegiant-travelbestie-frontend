@@ -38,3 +38,17 @@ describe('BackgroundSliderComponent — nearby-slide loading', () => {
     expect(imgSlides(fixture.nativeElement)).toEqual([0, 1, 2, 3, 4, 7]);
   });
 });
+
+describe('BackgroundSliderComponent — dot names (a11y)', () => {
+  it('names every dot with its photo and marks the active one', () => {
+    const fixture = TestBed.createComponent(BackgroundSliderComponent);
+    fixture.componentRef.setInput('activeIdx', 1);
+    fixture.detectChanges();
+    const dots = Array.from(fixture.nativeElement.querySelectorAll('.slider-dot')) as HTMLElement[];
+    expect(dots).toHaveLength(8);
+    expect(dots[1].getAttribute('aria-label')).toBe('Ver foto 2 de 8: Tokyo');
+    expect(dots[1].getAttribute('aria-current')).toBe('true');
+    expect(dots[0].hasAttribute('aria-current')).toBe(false);
+    expect(dots.every(d => !!d.getAttribute('aria-label'))).toBe(true);
+  });
+});

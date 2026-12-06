@@ -81,3 +81,14 @@ describe('AppFooterComponent — destination guide links (Task 11)', () => {
     expect((f.nativeElement as HTMLElement).textContent).not.toContain('Guías de destinos');
   });
 });
+
+describe('AppFooterComponent — heading order (a11y)', () => {
+  it('column heads are h2, so they do not skip a level', () => {
+    TestBed.configureTestingModule({ imports: [AppFooterComponent], providers: [provideRouter([])] });
+    const f = TestBed.createComponent(AppFooterComponent);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('h3.landing-footer-col-head')).toHaveLength(0);
+    expect(el.querySelectorAll('h2.landing-footer-col-head').length).toBeGreaterThanOrEqual(3);
+  });
+});
