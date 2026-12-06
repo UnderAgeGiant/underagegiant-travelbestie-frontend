@@ -4,6 +4,7 @@ One line per PR merged to `main` (which Vercel deploys to production), newest fi
 **Every PR adds its own line** under the current month's heading (create the heading if it is missing), in the form `- <PR title> (#<number>)`.
 
 ## 2026-12
+- feat(landing): PageSpeed round 2 — images below the first screen wait for page load (#197)
 - feat(auth): send Turnstile tokens to the backend (#196)
 - feat(landing): PageSpeed fixes — nearby slides, on-demand Turnstile, image proxy, a11y (#195)
 - feat(city-guides): Cancún and Punta Cana guides (#194)
