@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import { InViewDirective } from '../../shared/directives/in-view.directive';
+import { belowFoldReady } from '../../core/utils/after-page-load.util';
 import { ABOUT_TEAM, AboutTeamMember } from './about-team.data';
 import { getInitials } from './about-initials.util';
 import { FORWARD_PATH, PLANE_ICON_PATH, REVERSE_PATH } from './about-paths';
@@ -44,7 +45,10 @@ const CONNECTORS: AboutConnector[] = [
           <div class="about-step-media">
             <div class="about-step-photo-frame">
               @if (member.photo) {
-                <img [src]="member.photo" [alt]="member.name" class="about-step-photo" width="400" height="400" loading="lazy" decoding="async">
+                <!-- Below the first screen on the landing: wait for the hero image (or page load on /about); the frame's background shows until then. -->
+                @if (pageLoaded()) {
+                  <img [src]="member.photo" [alt]="member.name" class="about-step-photo" width="400" height="400" loading="lazy" decoding="async">
+                }
               } @else {
                 <div class="about-step-photo-placeholder" [attr.data-accent]="member.accent">{{ initials(member) }}</div>
               }
@@ -88,6 +92,7 @@ export class AboutContentComponent {
   readonly startPlanning = output<void>();
 
   readonly team = ABOUT_TEAM;
+  protected readonly pageLoaded = belowFoldReady();
   readonly connectors = CONNECTORS;
   readonly planeIconPath = PLANE_ICON_PATH;
 
