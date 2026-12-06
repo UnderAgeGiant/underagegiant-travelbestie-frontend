@@ -40,3 +40,26 @@ describe('middleware crawler gate (SEO_SHARED_HEAD)', () => {
     expect(rewriteTarget(res)).toContain('/index.html');
   });
 });
+
+describe('middleware — /.well-known (F87)', () => {
+  it.each(['/.well-known/ard.json', '/.well-known/anything'])('%s is a plain 404, not the SPA shell', async path => {
+    const res = await middleware(req(path, HUMAN));
+    expect(res.status).toBe(404);
+    expect(rewriteTarget(res)).toBeNull();
+    expect(await res.text()).toBe('Not found');
+  });
+
+  it('/ still gets the shell', async () => {
+    const res = await middleware(req('/', HUMAN));
+    expect(rewriteTarget(res)).toContain('/index.html');
+  });
+});
+
+describe('public/llms.txt (F87)', () => {
+  it('starts with an H1 and links at least 3 site pages', () => {
+    const { readFileSync } = require('fs') as typeof import('fs');
+    const txt = readFileSync('public/llms.txt', 'utf8');
+    expect(txt.startsWith('# ')).toBe(true);
+    expect((txt.match(/\]\(https:\/\/tripilove\.com\//g) ?? []).length).toBeGreaterThanOrEqual(3);
+  });
+});

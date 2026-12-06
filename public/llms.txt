@@ -1,0 +1,9 @@
+# Tripilove
+
+> Planificador de viajes con IA para viajeros de Latinoamérica: arma tu itinerario por ciudades, atracciones y días, calcula el costo y compártelo.
+
+## Páginas
+- [Inicio](https://tripilove.com/): planifica un viaje
+- [Guías de destinos](https://tripilove.com/guides): qué hacer en cada ciudad
+- [Nosotros](https://tripilove.com/about)
+- [Sitemap](https://tripilove.com/sitemap.xml): todas las guías y planes públicos
