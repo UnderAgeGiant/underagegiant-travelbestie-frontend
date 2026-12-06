@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, signal
 import { RouterLink } from '@angular/router';
 import { CITY_GUIDES, CityGuideEntry } from '../../../data/city-guides.data';
 import { guideTopPhoto } from '../../../core/seo/city-guide-photo.util';
+import { seenNearSlides } from '../../../core/utils/near-slide.util';
 
 interface PromoItem { guide: CityGuideEntry; imageUrl: string | undefined; }
 
@@ -24,7 +25,7 @@ interface PromoItem { guide: CityGuideEntry; imageUrl: string | undefined; }
       <a class="nav-guide-promo" [routerLink]="['/ciudad', g.slug]" [attr.aria-label]="promoLabel + ' ' + g.displayName">
         @for (item of items; track item.guide.slug; let i = $index) {
           <span class="nav-guide-promo-slide" [class.active]="i === activeIndex()">
-            @if (item.imageUrl) { <img [tbAttImg]="item.imageUrl" [tbAttImgWidth]="500" [alt]="item.guide.displayName" loading="lazy" /> }
+            @if (item.imageUrl && loaded().has(i)) { <img [tbAttImg]="item.imageUrl" [tbAttImgWidth]="500" [alt]="item.guide.displayName" loading="lazy" /> }
           </span>
         }
         <span class="nav-guide-promo-scrim"></span>
@@ -44,6 +45,7 @@ export class CityGuidePromoComponent implements OnInit, OnDestroy {
     .map(guide => ({ guide, imageUrl: guideTopPhoto(guide.cityId) }));
 
   protected readonly activeIndex = signal(0);
+  protected readonly loaded = seenNearSlides(this.activeIndex, () => this.items.length);
   protected readonly activeGuide = computed(() => this.items[this.activeIndex()]?.guide ?? null);
   /** Plain (non-$localize) fallback for the aria-label concat — $localize can't run inside a
    *  template expression, so the visible i18n text lives in .nav-guide-promo-label instead. */

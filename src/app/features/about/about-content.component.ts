@@ -44,7 +44,7 @@ const CONNECTORS: AboutConnector[] = [
           <div class="about-step-media">
             <div class="about-step-photo-frame">
               @if (member.photo) {
-                <img [src]="member.photo" [alt]="member.name" class="about-step-photo">
+                <img [src]="member.photo" [alt]="member.name" class="about-step-photo" loading="lazy" decoding="async">
               } @else {
                 <div class="about-step-photo-placeholder" [attr.data-accent]="member.accent">{{ initials(member) }}</div>
               }
