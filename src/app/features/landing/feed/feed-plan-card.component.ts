@@ -47,7 +47,7 @@ function prefersReducedMotion(): boolean {
          [class.feed-pane--contain]="slide.contain" [style.background]="slide.bg ?? null"
          [attr.aria-hidden]="pageIdx() !== i + 1">
       @if (loaded().has(i + 1) && slide.imageUrl) {
-        <img class="feed-photo" [tbAttImg]="slide.imageUrl" [tbAttImgWidth]="960" [alt]="slide.name" loading="lazy" decoding="async" />
+        <img class="feed-photo" [tbAttImg]="slide.imageUrl" [tbAttImgWidth]="960" [tbAttImgProxy]="true" [alt]="slide.name" loading="lazy" decoding="async" />
       } @else if (!slide.imageUrl) {
         <div class="feed-fallback" aria-hidden="true">{{ slide.icon }}</div>
       }

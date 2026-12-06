@@ -25,7 +25,7 @@ interface PromoItem { guide: CityGuideEntry; imageUrl: string | undefined; }
       <a class="nav-guide-promo" [routerLink]="['/ciudad', g.slug]" [attr.aria-label]="promoLabel + ' ' + g.displayName">
         @for (item of items; track item.guide.slug; let i = $index) {
           <span class="nav-guide-promo-slide" [class.active]="i === activeIndex()">
-            @if (item.imageUrl && loaded().has(i)) { <img [tbAttImg]="item.imageUrl" [tbAttImgWidth]="500" [alt]="item.guide.displayName" loading="lazy" /> }
+            @if (item.imageUrl && loaded().has(i)) { <img [tbAttImg]="item.imageUrl" [tbAttImgWidth]="500" [tbAttImgProxy]="true" [alt]="item.guide.displayName" loading="lazy" /> }
           </span>
         }
         <span class="nav-guide-promo-scrim"></span>

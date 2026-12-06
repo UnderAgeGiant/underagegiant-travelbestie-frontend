@@ -26,7 +26,7 @@ import { seenNearSlides } from '../../core/utils/near-slide.util';
 @for (trip of trips(); track trip.id; let i = $index) {
   <div [ngClass]="['s2-slide', activeIdx() === i ? 'active' : '']">
     @if (loadedSlides().has(i) && coverUrl(trip); as cover) {
-      <img [tbAttImg]="cover" [tbAttImgWidth]="960" [alt]="trip.tripName" />
+      <img [tbAttImg]="cover" [tbAttImgWidth]="960" [tbAttImgProxy]="true" [alt]="trip.tripName" />
     }
     <div class="s2-overlay"></div>
     <div class="s2-featured-badge" i18n="@@landing.featuredBadge">✨ ¡Plan destacado!</div>
