@@ -1,4 +1,4 @@
-import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, output, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { belowFoldReady, markHeroPending, markHeroSettled } from '../../core/utils/after-page-load.util';
 import { NgClass } from '@angular/common';
 import { seenNearSlides } from '../../core/utils/near-slide.util';
@@ -69,6 +69,8 @@ export class BackgroundSliderComponent {
 
   constructor() {
     markHeroPending();
+    // Leaving the page before the hero image loads must not hold /about's photos back for the session.
+    inject(DestroyRef).onDestroy(() => markHeroSettled());
   }
 
   protected imageSettled(): void {

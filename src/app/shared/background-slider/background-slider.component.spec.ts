@@ -112,6 +112,14 @@ describe('BackgroundSliderComponent — waits for page load (F87 round 2)', () =
     expect(util.markHeroSettled).toHaveBeenCalledTimes(2);
   });
 
+  it('settles the hero when destroyed before its image loads (navigating away)', () => {
+    const util = jest.requireMock('../../core/utils/after-page-load.util');
+    const fixture = create(0);
+    util.markHeroSettled.mockClear();
+    fixture.destroy();
+    expect(util.markHeroSettled).toHaveBeenCalledTimes(1);
+  });
+
   it('asks Unsplash for q=60', () => {
     mockPageLoaded.set(true);
     const imgs = Array.from(create(0).nativeElement.querySelectorAll('.bg-slide img')) as HTMLImageElement[];
