@@ -17,6 +17,7 @@ describe('FeaturedSlideshowComponent — "Destacado" badge', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [FeaturedSlideshowComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],

@@ -454,27 +454,22 @@ export class ApiService {
   }
 
   private readonly FEATURED_CACHE_KEY = 'tb:featured:cache';
-  private readonly FEATURED_CACHE_TTL = 86_400_000; // 24 h in ms
 
+  /** Cached per tab (sessionStorage): a new visit always sees the current featured plans; one call per visit. */
   getFeatured(): Observable<FeaturedTrip[]> {
     if (this.useMocks) return of([]);
 
     try {
-      const raw = localStorage.getItem(this.FEATURED_CACHE_KEY);
-      if (raw) {
-        const { data, ts } = JSON.parse(raw) as { data: FeaturedTrip[]; ts: number };
-        if (Date.now() - ts < this.FEATURED_CACHE_TTL) return of(data);
-      }
+      // ponytail: clears the old 24 h localStorage cache; delete after 2027-01-06.
+      localStorage.removeItem(this.FEATURED_CACHE_KEY);
+      const raw = sessionStorage.getItem(this.FEATURED_CACHE_KEY);
+      if (raw) return of(JSON.parse(raw) as FeaturedTrip[]);
     } catch { /* non-fatal — fall through to network */ }
 
     return this.http.get<FeaturedTrip[]>(`${this.base}/featured`).pipe(
       tap(data => {
-        try {
-          localStorage.setItem(
-            this.FEATURED_CACHE_KEY,
-            JSON.stringify({ data, ts: Date.now() }),
-          );
-        } catch { /* non-fatal — storage may be full or blocked */ }
+        try { sessionStorage.setItem(this.FEATURED_CACHE_KEY, JSON.stringify(data)); }
+        catch { /* non-fatal — storage may be full or blocked */ }
       }),
     );
   }
