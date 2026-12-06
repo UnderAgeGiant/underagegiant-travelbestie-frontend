@@ -11,6 +11,7 @@ import { attractionName } from '../../core/utils/attraction-name.util';
 import { WORLD_CITIES } from '../../data/cities.data';
 import { attractionsStatus, getAttractions } from '../../data/attractions.data';
 import { CITY_COVER_PHOTOS } from './city-cover-photos.data';
+import { seenNearSlides } from '../../core/utils/near-slide.util';
 
 @Component({
     selector: 'tb-featured-slideshow',
@@ -24,7 +25,7 @@ import { CITY_COVER_PHOTOS } from './city-cover-photos.data';
     template: `
 @for (trip of trips(); track trip.id; let i = $index) {
   <div [ngClass]="['s2-slide', activeIdx() === i ? 'active' : '']">
-    @if (coverUrl(trip); as cover) {
+    @if (loadedSlides().has(i) && coverUrl(trip); as cover) {
       <img [tbAttImg]="cover" [tbAttImgWidth]="960" [alt]="trip.tripName" />
     }
     <div class="s2-overlay"></div>
@@ -71,6 +72,7 @@ export class FeaturedSlideshowComponent implements OnInit, OnDestroy {
   protected readonly activeIdx = signal(0);
   protected readonly running   = signal(false);
   private readonly loaded      = signal(false);
+  protected readonly loadedSlides = seenNearSlides(this.activeIdx, () => this.trips().length);
 
   // Host binding helpers — start hidden until loaded with trips
   get hostDisplay(): string | null {

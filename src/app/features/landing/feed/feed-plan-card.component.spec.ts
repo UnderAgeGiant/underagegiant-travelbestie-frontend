@@ -164,6 +164,15 @@ describe('FeedPlanCardComponent', () => {
     expect(el.querySelectorAll('img.feed-photo')).toHaveLength(2);        // pages 1 and 5 (5 = the map's circular neighbour, so the wrap slide isn't blank)
   });
 
+  it('keeps a slide photo once it has been near the current page', () => {
+    const el = create(planWith(5));
+    (el.querySelector('.feed-nav-next') as HTMLButtonElement).click(); fixture.detectChanges();   // page 1
+    (el.querySelector('.feed-nav-next') as HTMLButtonElement).click(); fixture.detectChanges();   // page 2
+    (el.querySelector('.feed-nav-prev') as HTMLButtonElement).click(); fixture.detectChanges();
+    (el.querySelector('.feed-nav-prev') as HTMLButtonElement).click(); fixture.detectChanges();   // back to 0
+    expect(el.querySelectorAll('img.feed-photo')).toHaveLength(4);        // pages 1, 2, 3 (seen) and 5
+  });
+
   it('♥ when anonymous opens the login modal and does NOT toggle, even after login', () => {
     const el = create(planWith(1));
     (el.querySelector('.feed-heart') as HTMLButtonElement).click();

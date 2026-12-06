@@ -8,7 +8,7 @@ const SIZED =
 const ORIG2 = 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Other_Photo.png';
 const SIZED2 =
   'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Other_Photo.png/500px-Other_Photo.png';
-const UNSPLASH = 'https://images.unsplash.com/photo-1564507592333-87154ceb8e23?auto=format&fit=crop&w=800&q=80';
+const UNSPLASH = 'https://images.unsplash.com/photo-1564507592333-87154ceb8e23?auto=format&fit=crop&q=80';
 
 @Component({
   standalone: true,

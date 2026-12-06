@@ -1,5 +1,7 @@
-import { Component, input, output, signal, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
+import { seenNearSlides } from '../../core/utils/near-slide.util';
+import { sizedImageUrl } from '../../core/utils/sized-image-url.util';
 
 export interface Slide {
   url: string;
@@ -28,7 +30,10 @@ export const SLIDES: Slide[] = [
     <div class="bg-slider">
       @for (slide of slides; track $index) {
         <div [ngClass]="['bg-slide', activeIdx() === $index ? 'active' : '']">
-          <img [src]="slide.url" [alt]="slide.city" />
+          @if (loaded().has($index)) {
+            <img [src]="slide.url" [attr.srcset]="srcsets[$index]" sizes="100vw" [alt]="slide.city"
+                 [attr.fetchpriority]="$index === 0 ? 'high' : null" [attr.loading]="$index === 0 ? null : 'lazy'" />
+          }
           <div class="bg-overlay"></div>
         </div>
       }
@@ -50,4 +55,6 @@ export class BackgroundSliderComponent {
   activeIdx = input.required<number>();
   dotClick = output<number>();
   readonly slides = SLIDES;
+  protected readonly srcsets = SLIDES.map(s => ([640, 1280, 1920] as const).map(w => `${sizedImageUrl(s.url, w)} ${w}w`).join(', '));
+  protected readonly loaded = seenNearSlides(this.activeIdx, () => SLIDES.length);
 }

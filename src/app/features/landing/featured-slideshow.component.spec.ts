@@ -60,3 +60,29 @@ describe('FeaturedSlideshowComponent — "Destacado" badge', () => {
     expect(fixture.nativeElement.querySelector('.s2-featured-badge')).toBeNull();
   });
 });
+
+describe('FeaturedSlideshowComponent — nearby-slide loading', () => {
+  it('renders a cover <img> only for the active slide and its neighbours', () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [FeaturedSlideshowComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const httpMock = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(FeaturedSlideshowComponent);
+    const comp = fixture.componentInstance as any;
+    jest.spyOn(comp, 'coverUrl').mockReturnValue('https://upload.wikimedia.org/wikipedia/commons/a/ab/X.jpg');
+    comp.activeIdx.set(2);
+    fixture.detectChanges();
+    const trips = [1, 2, 3, 4, 5].map(n => ({ ...TRIP, id: `share-${n}`, tripName: `Viaje ${n}` }));
+    httpMock.expectOne(req => req.url.endsWith('/featured')).flush(trips);
+    fixture.detectChanges();
+    comp.ngOnDestroy();
+
+    const withImg = Array.from(fixture.nativeElement.querySelectorAll('.s2-slide') as NodeListOf<HTMLElement>)
+      .flatMap((s, i) => (s.querySelector('img') ? [i] : []));
+    expect(withImg).toEqual([1, 2, 3]);
+    httpMock.verify();
+  });
+});

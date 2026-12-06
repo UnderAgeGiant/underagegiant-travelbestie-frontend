@@ -12,6 +12,7 @@ import { TripStop } from '../../../core/models/trip.model';
 import { WORLD_CITIES } from '../../../data/cities.data';
 import { buildFeedSlides } from './feed-slides.util';
 import { UserLinkComponent } from '../../../shared/user-link/user-link.component';
+import { seenNearSlides } from '../../../core/utils/near-slide.util';
 
 /** Every page (map or attraction photo) stays on screen this long before the strip slides to the next. */
 const AUTO_ADVANCE_MS = 2500;
@@ -45,7 +46,7 @@ function prefersReducedMotion(): boolean {
     <div class="feed-pane feed-pane-slide" [class.active]="pageIdx() === i + 1" [style.--feed-off]="offset(i + 1)"
          [class.feed-pane--contain]="slide.contain" [style.background]="slide.bg ?? null"
          [attr.aria-hidden]="pageIdx() !== i + 1">
-      @if (near(i + 1) && slide.imageUrl) {
+      @if (loaded().has(i + 1) && slide.imageUrl) {
         <img class="feed-photo" [tbAttImg]="slide.imageUrl" [tbAttImgWidth]="960" [alt]="slide.name" loading="lazy" decoding="async" />
       } @else if (!slide.imageUrl) {
         <div class="feed-fallback" aria-hidden="true">{{ slide.icon }}</div>
@@ -148,6 +149,8 @@ export class FeedPlanCardComponent {
   protected readonly slides    = computed(() => buildFeedSlides(this.plan(), this.locale.current()));
   protected readonly pageCount = computed(() => 1 + this.slides().length);
   protected readonly pages     = computed(() => Array.from({ length: this.pageCount() }, (_, i) => i));
+  /** Pages whose photo has been near the current page: loaded once, kept so going back never re-downloads. */
+  protected readonly loaded    = seenNearSlides(this.pageIdx, this.pageCount);
   protected readonly cityRefs  = computed<TripMapCity[]>(() => this.plan().stops.map(s => ({ cityId: s.cityId })));
   protected readonly routeNames = computed(() => {
     const names = this.plan().stops.map(s => WORLD_CITIES.find(c => c.id === s.cityId)?.name ?? s.cityId);
@@ -175,7 +178,6 @@ export class FeedPlanCardComponent {
     if (d > n / 2) d -= n;
     return d;
   }
-  protected near(page: number): boolean { return Math.abs(this.circularOffset(page)) <= 1; }
   /** Horizontal-strip position of a pane: 0 = on screen, ±1 = parked just off the right/left edge.
    *  Clamped to ±1 so a far pane (dot jump, wrap-around) slides in from the edge instead of sweeping across the whole strip. */
   protected offset(page: number): number { return Math.max(-1, Math.min(1, this.circularOffset(page))); }
