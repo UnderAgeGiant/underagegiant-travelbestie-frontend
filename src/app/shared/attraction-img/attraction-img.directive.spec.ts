@@ -118,3 +118,14 @@ describe('AttractionImgDirective — Vercel image proxy (tbAttImgProxy)', () => 
     expect(fixture.componentInstance.failures).toBe(1);
   });
 });
+
+describe('AttractionImgDirective — Unsplash keeps its own width (F87 review)', () => {
+  it('does not shrink an Unsplash url to tbAttImgWidth', () => {
+    const big = 'https://images.unsplash.com/photo-1?auto=format&fit=crop&w=1920&q=80';
+    TestBed.configureTestingModule({ imports: [ProxyHostComponent] });
+    const fixture = TestBed.createComponent(ProxyHostComponent);
+    fixture.componentInstance.url = big;
+    fixture.detectChanges();
+    expect((fixture.nativeElement.querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(big);
+  });
+});

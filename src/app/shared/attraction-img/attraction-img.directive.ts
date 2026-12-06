@@ -35,8 +35,10 @@ export class AttractionImgDirective {
         return;
       }
       const width = this.tbAttImgWidth();
-      const sized = sizedImageUrl(url, width);
-      const proxied = this.tbAttImgProxy() && WIKIMEDIA_RE.test(sized)
+      // Wikimedia only: other hosts (Unsplash covers at w=1920) keep the width their url asks for.
+      const wiki = WIKIMEDIA_RE.test(url);
+      const sized = wiki ? sizedImageUrl(url, width) : url;
+      const proxied = this.tbAttImgProxy() && wiki
         ? `/_vercel/image?url=${encodeURIComponent(sized)}&w=${width}&q=70`
         : sized;
       this.chain = [...new Set([proxied, sized, url])];
