@@ -17,12 +17,14 @@ jest.mock('../../../data/city-guides.data', () => ({
     { slug: 'madrid', cityId: 'madrid', displayName: 'Madrid', wave: 1, timeZone: 'Europe/Madrid', reviewed: true },
     { slug: 'roma', cityId: 'rome', displayName: 'Roma', wave: 1, timeZone: 'Europe/Rome', reviewed: true },
     { slug: 'paris', cityId: 'paris', displayName: 'París', wave: 1, timeZone: 'Europe/Paris', reviewed: false },
+    { slug: 'lisboa', cityId: 'lisbon', displayName: 'Lisboa', wave: 1, timeZone: 'Europe/Lisbon', reviewed: true },
+    { slug: 'berlin', cityId: 'berlin', displayName: 'Berlín', wave: 1, timeZone: 'Europe/Berlin', reviewed: true },
   ],
 }));
 
 jest.mock('../../../data/attractions.data', () => ({
   getAttractions: (city: { id: string }) =>
-    city.id === 'madrid' ? [att(1, 'https://upload.wikimedia.org/madrid.jpg')] : [att(2)],
+    city.id === 'rome' ? [att(2)] : [att(1, `https://upload.wikimedia.org/${city.id}.jpg`)],
 }));
 
 describe('CityGuidePromoComponent', () => {
@@ -37,6 +39,12 @@ describe('CityGuidePromoComponent', () => {
   }
 
   afterEach(() => jest.useRealTimers());
+
+  it('loads only the active photo and its neighbours (wrapping)', () => {
+    const el: HTMLElement = setup().nativeElement;
+    const alts = Array.from(el.querySelectorAll('.nav-guide-promo-slide img')).map(i => i.getAttribute('alt'));
+    expect(alts).toEqual(['Madrid', 'Roma', 'Berlín']);   // 0, 1 and 3 (wrap); 2 (Lisboa) is too far
+  });
 
   it('shows only reviewed guides, starting with the first one', () => {
     const el: HTMLElement = setup().nativeElement;
@@ -64,7 +72,7 @@ describe('CityGuidePromoComponent', () => {
     const link = el.querySelector('.nav-guide-promo') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/ciudad/roma');
 
-    jest.advanceTimersByTime(5000);
+    jest.advanceTimersByTime(15000);   // lisboa, berlin, then wraps
     f.detectChanges();
     expect((el.querySelector('.nav-guide-promo') as HTMLAnchorElement).getAttribute('href')).toBe('/ciudad/madrid');
   });

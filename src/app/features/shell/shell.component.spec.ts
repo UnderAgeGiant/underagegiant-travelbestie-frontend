@@ -71,6 +71,12 @@ describe('ShellComponent', () => {
     expect(last.tagName.toLowerCase()).toBe('tb-landing-feed');
   });
 
+  it('wraps the landing content in exactly one <main> landmark', () => {
+    const el = setup(0).nativeElement as HTMLElement;
+    expect(el.querySelectorAll('main').length).toBe(1);
+    expect(el.querySelector('main')!.classList).toContain('landing-scroll');
+  });
+
   it('does not render the scroll hint (dead control removed, feedback #1)', () => {
     const el = setup(0).nativeElement as HTMLElement;
     expect(el.querySelector('.scroll-hint')).toBeNull();

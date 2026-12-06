@@ -11,6 +11,7 @@ import { attractionName } from '../../core/utils/attraction-name.util';
 import { WORLD_CITIES } from '../../data/cities.data';
 import { attractionsStatus, getAttractions } from '../../data/attractions.data';
 import { CITY_COVER_PHOTOS } from './city-cover-photos.data';
+import { seenNearSlides } from '../../core/utils/near-slide.util';
 
 @Component({
     selector: 'tb-featured-slideshow',
@@ -24,8 +25,8 @@ import { CITY_COVER_PHOTOS } from './city-cover-photos.data';
     template: `
 @for (trip of trips(); track trip.id; let i = $index) {
   <div [ngClass]="['s2-slide', activeIdx() === i ? 'active' : '']">
-    @if (coverUrl(trip); as cover) {
-      <img [tbAttImg]="cover" [tbAttImgWidth]="960" [alt]="trip.tripName" />
+    @if (loadedSlides().has(i) && coverUrl(trip); as cover) {
+      <img [tbAttImg]="cover" [tbAttImgWidth]="960" [tbAttImgProxy]="true" [alt]="trip.tripName" />
     }
     <div class="s2-overlay"></div>
     <div class="s2-featured-badge" i18n="@@landing.featuredBadge">✨ ¡Plan destacado!</div>
@@ -54,7 +55,8 @@ import { CITY_COVER_PHOTOS } from './city-cover-photos.data';
 @if (trips().length > 1) {
   <div class="s2-dots">
     @for (trip of trips(); track trip.id; let i = $index) {
-      <button [class]="'s2-dot' + (activeIdx() === i ? ' active' : '')"
+      <button type="button" [class]="'s2-dot' + (activeIdx() === i ? ' active' : '')"
+              [attr.aria-label]="dotLabel(i, trip.tripName)" [attr.aria-current]="activeIdx() === i ? 'true' : null"
               (click)="goTo(i)"></button>
     }
   </div>
@@ -71,6 +73,7 @@ export class FeaturedSlideshowComponent implements OnInit, OnDestroy {
   protected readonly activeIdx = signal(0);
   protected readonly running   = signal(false);
   private readonly loaded      = signal(false);
+  protected readonly loadedSlides = seenNearSlides(this.activeIdx, () => this.trips().length);
 
   // Host binding helpers — start hidden until loaded with trips
   get hostDisplay(): string | null {
@@ -107,6 +110,9 @@ export class FeaturedSlideshowComponent implements OnInit, OnDestroy {
     this.resetTimer();
   }
   protected prev(): void { this.goTo(this.activeIdx() - 1); }
+  protected dotLabel(i: number, name: string): string {
+    return $localize`:@@landing.featuredDotLabel:Ver plan ${i + 1}:n: de ${this.trips().length}:total:: ${name}:name:`;
+  }
   protected next(): void { this.goTo(this.activeIdx() + 1); }
 
   protected goToShared(shareId: string): void {

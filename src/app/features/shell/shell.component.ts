@@ -60,7 +60,7 @@ import { AuthModalService } from '../../core/auth/auth-modal.service';
 
     @if (mode === 'landing') {
       <!-- ── LANDING MODE: scroll-snap container ── -->
-      <div class="landing-scroll">
+      <main class="landing-scroll">
 
         <!-- S1: full app shell (left panel + welcome) -->
         <section class="landing-snap-child s1-shell" #topSection>
@@ -103,7 +103,7 @@ import { AuthModalService } from '../../core/auth/auth-modal.service';
         }
         <tb-landing-feed #feedSection (backToTop)="scrollToTop()" />
 
-      </div>
+      </main>
     } @else {
       <!-- ── APP MODE: normal layout ── -->
       <div class="layout">

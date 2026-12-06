@@ -2,6 +2,15 @@
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist/underagegiant-travelbestie-frontend/browser",
   "framework": null,
+  "images": {
+    "sizes": [500, 960],
+    "formats": ["image/webp"],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "upload.wikimedia.org" },
+      { "protocol": "https", "hostname": "thumb.wikimedia.org" }
+    ]
+  },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],

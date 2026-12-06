@@ -929,3 +929,21 @@ describe('StopListComponent — F79 free first plan', () => {
     expect(fixture.componentInstance.bookOpen()).toBe(false);
   });
 });
+
+describe('StopListComponent — empty-state contrast (a11y)', () => {
+  it('the empty-state text and its <strong> use --t2, not --t3', () => {
+    localStorage.clear();
+    installMatchMediaMock(false);
+    TestBed.configureTestingModule({
+      imports: [StopListComponent],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(StopListComponent);
+    fixture.detectChanges();
+    const strong = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('strong'))
+      .find(s => s.textContent?.includes('Agregar destino')) as HTMLElement;
+    const line = strong.parentElement as HTMLElement;
+    expect(line.style.color).toBe('var(--t2)');
+    expect(strong.style.color).toBe('');   // inherits the line's colour
+  });
+});
