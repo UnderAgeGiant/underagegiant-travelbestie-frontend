@@ -199,10 +199,14 @@ import { computePasswordStrength, passwordStrengthColor, isPasswordStrengthBarAc
                 <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px">
                   <span style="color:var(--lav-d);cursor:pointer" (click)="goBackFromOtp()"
                         i18n="@@nav.otpBack">← Cambiar email</span>
-                  <span style="color:var(--lav-d);cursor:pointer" (click)="resendOtp()"
-                        i18n="@@nav.otpResend">
+                  <!-- F88: a resend needs a fresh Turnstile token (single-use), so it waits for the code-step widget. -->
+                  <button type="button" data-testid="otp-resend" (click)="resendOtp()"
+                          [disabled]="otpLoading() || !captchaToken()"
+                          [style.opacity]="(otpLoading() || !captchaToken()) ? '0.5' : '1'"
+                          style="background:none;border:none;padding:0;font:inherit;color:var(--lav-d);cursor:pointer"
+                          i18n="@@nav.otpResend">
                     {{ otpLoading() ? 'Enviando…' : 'Reenviar código' }}
-                  </span>
+                  </button>
                 </div>
               }
             }
@@ -269,7 +273,7 @@ import { computePasswordStrength, passwordStrengthColor, isPasswordStrengthBarAc
           </div>
           <div class="modal-foot" style="flex-direction:column;gap:8px">
             <div style="display:flex;justify-content:center;padding-bottom:4px">
-              @if (loginMode() === 'login' || (loginMode() === 'register' && !otpStep())) {
+              @if (loginMode() !== 'reset') {
                 <div id="tb-turnstile"></div>
               }
             </div>
@@ -323,6 +327,11 @@ import { computePasswordStrength, passwordStrengthColor, isPasswordStrengthBarAc
             </div>
             @if (loginErrorCode() || loginError()) {
               <div style="font-size:11px;color:oklch(50% 0.18 25);text-align:center;padding:4px 8px;background:oklch(97% 0.03 25);border-radius:8px">
+                @if (loginErrorCode() === 'CAPTCHA_UNAVAILABLE') {
+                  ⚠ <ng-container i18n="@@auth.captchaUnavailable">No pudimos verificar la seguridad. Inténtalo en unos minutos.</ng-container>
+                } @else if (loginErrorCode() === 'CAPTCHA_FAILED' || loginErrorCode() === 'CAPTCHA_REQUIRED') {
+                  ⚠ <ng-container i18n="@@auth.captchaFailed">La verificación de seguridad falló. Inténtalo de nuevo.</ng-container>
+                } @else {
                 @switch (authErrorContext()) {
                   @case ('login') {
                     @if (loginErrorCode() === 'USER_NOT_FOUND') {
@@ -350,6 +359,7 @@ import { computePasswordStrength, passwordStrengthColor, isPasswordStrengthBarAc
                   @default {
                     ⚠ {{ loginError() }}
                   }
+                }
                 }
               </div>
             }
@@ -525,6 +535,13 @@ export class AuthModalComponent {
     setTimeout(() => this.renderTurnstile(), 0);
   }
 
+  /** Turnstile tokens are single-use (F88): hand the current one to a request and re-arm the widget at once. */
+  private takeCaptchaToken(): string {
+    const token = this.captchaToken();
+    this.resetTurnstile();
+    return token;
+  }
+
   private loadInviter(): void {
     const pending = this.referral.pending();
     if (this.inviterRequested || !pending) return;
@@ -645,27 +662,26 @@ export class AuthModalComponent {
     this.loginError.set('');
     this.loginErrorCode.set('');
     this.authErrorContext.set('');
-    this.auth.requestOtp(this.loginEmail()).subscribe({
+    this.auth.requestOtp(this.loginEmail(), this.takeCaptchaToken()).subscribe({
       next: () => {
         this.otpStep.set(true);
         this.otpLoading.set(false);
-        this.destroyTurnstile();
       },
       error: (err: unknown) => {
         this.loginErrorCode.set((err as any)?.code ?? 'UNKNOWN');
         this.authErrorContext.set('send-otp');
         this.otpLoading.set(false);
-        this.resetTurnstile();
       },
     });
   }
 
   resendOtp(): void {
+    if (!this.captchaToken() || this.otpLoading()) return;
     this.otpLoading.set(true);
     this.loginError.set('');
     this.loginErrorCode.set('');
     this.authErrorContext.set('');
-    this.auth.requestOtp(this.loginEmail()).subscribe({
+    this.auth.requestOtp(this.loginEmail(), this.takeCaptchaToken()).subscribe({
       next: () => {
         this.otpLoading.set(false);
       },
@@ -713,7 +729,7 @@ export class AuthModalComponent {
     }
     if (this.loginMode() === 'login') {
       this.loginLoading.set(true);
-      this.auth.login(this.loginEmail(), this.loginPassword()).subscribe({
+      this.auth.login(this.loginEmail(), this.loginPassword(), this.takeCaptchaToken()).subscribe({
         next: res => {
           this.loginLoading.set(false);
           this.failedLoginAttempts.set(0);
@@ -737,7 +753,6 @@ export class AuthModalComponent {
           this.failedLoginAttempts.update(n => n + 1);
           this.loginErrorCode.set((err as any)?.code ?? 'UNKNOWN');
           this.authErrorContext.set('login');
-          this.resetTurnstile();
         },
       });
     } else {
