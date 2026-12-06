@@ -6,7 +6,7 @@ const RASTER_EXT_RE = /\.(jpe?g|png)$/i;
 const UNSPLASH_W_RE = /([?&])w=\d+/;
 
 /** Asks Wikimedia for a thumb at `width` px wide (never upscales) or rewrites an Unsplash `w=`; other urls are returned as-is. */
-export function sizedImageUrl(url: string, width: 330 | 500 | 640 | 960 | 1280 | 1920): string {
+export function sizedImageUrl(url: string, width: 500 | 640 | 960 | 1280 | 1920): string {
   if (url.startsWith('https://images.unsplash.com/')) return url.replace(UNSPLASH_W_RE, `$1w=${width}`);
 
   const cut = url.search(/[?#]/);
