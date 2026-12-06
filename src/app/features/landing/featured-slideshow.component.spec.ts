@@ -1,3 +1,7 @@
+import { signal } from '@angular/core';
+const mockPageLoaded = signal(true);
+jest.mock('../../core/utils/after-page-load.util', () => ({ afterPageLoad: () => mockPageLoaded }));
+beforeEach(() => mockPageLoaded.set(true));
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -109,5 +113,42 @@ describe('FeaturedSlideshowComponent — dot names (a11y)', () => {
     expect(dots[1].getAttribute('aria-label')).toBe('Ver plan 2 de 5: Viaje 2');
     expect(dots[0].getAttribute('aria-current')).toBe('true');
     expect(dots[1].hasAttribute('aria-current')).toBe(false);
+  });
+});
+
+describe('FeaturedSlideshowComponent — covers wait for page load (F87 round 2)', () => {
+  const setup = () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [FeaturedSlideshowComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const httpMock = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(FeaturedSlideshowComponent);
+    const comp = fixture.componentInstance as any;
+    jest.spyOn(comp, 'coverUrl').mockReturnValue('https://example.test/cover.jpg');
+    fixture.detectChanges();
+    httpMock.expectOne(req => req.url.endsWith('/featured'))
+      .flush([TRIP, { ...TRIP, id: 'share-x', tripName: 'Viaje inventado' }]);
+    fixture.detectChanges();
+    comp.ngOnDestroy();
+    httpMock.verify();
+    return fixture;
+  };
+
+  it('no cover image before page load', () => {
+    mockPageLoaded.set(false);
+    const el = setup().nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.s2-slide img')).toHaveLength(0);
+    expect(el.querySelectorAll('.s2-trip-title')).toHaveLength(2);
+  });
+
+  it('covers render after page load', () => {
+    mockPageLoaded.set(false);
+    const fixture = setup();
+    mockPageLoaded.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.s2-slide img')).toHaveLength(2);
   });
 });
