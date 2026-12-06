@@ -8,6 +8,7 @@
   --lav-ink: oklch(46% .16 290);   /* text on --lav (4.5:1+); --lav-d stays the brand accent */
   --peach: oklch(91% .07 50);
   --peach-d: oklch(62% .15 50);
+  --peach-ink: oklch(50% .14 50);  /* text on light backgrounds (4.5:1+); --peach-d stays the brand accent */
   --mint: oklch(91% .07 160);
   --mint-d: oklch(57% .13 160);
   --blush: oklch(91% .06 10);
@@ -1695,7 +1696,7 @@ app-nav { display: block; }
 }
 .landing-footer-tagline {
   font-size: 12px;
-  color: oklch(45% .02 270);
+  color: oklch(70% .02 270);
   margin: 0;
   letter-spacing: .04em;
 }
@@ -1714,7 +1715,7 @@ app-nav { display: block; }
 .landing-footer-col-head {
   font-size: 11px;
   font-weight: 600;
-  color: oklch(55% .03 270);
+  color: oklch(70% .03 270);
   text-transform: uppercase;
   letter-spacing: .08em;
   margin: 0 0 .75rem;
@@ -1734,7 +1735,7 @@ app-nav { display: block; }
 .landing-footer-all-guides { color: oklch(78% .03 270); }
 .landing-footer-copy {
   font-size: 11px;
-  color: oklch(38% .02 270);
+  color: oklch(62% .02 270);
   border-top: 1px solid oklch(22% .02 270);
   padding-top: 1.5rem;
 }
@@ -3167,7 +3168,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 400;
   letter-spacing: -.5px; margin-bottom: 8px;
 }
-.about-journey-sub { font-size: 14px; color: var(--t3); max-width: 440px; margin: 0 auto 20px; }
+.about-journey-sub { font-size: 14px; color: var(--t2); max-width: 440px; margin: 0 auto 20px; }
 
 .about-step { display: flex; align-items: center; gap: 44px; }
 .about-step.reverse { flex-direction: row-reverse; }
@@ -3192,7 +3193,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
 .about-step-body { flex: 1; min-width: 0; }
 .about-step-role {
   font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
-  color: var(--peach-d); margin-bottom: 6px;
+  color: var(--peach-ink); margin-bottom: 6px;
 }
 .about-step-name {
   font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 500;
@@ -3484,7 +3485,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
 }
 .tour-bubble-text { font-size: 13px; color: var(--t2); line-height: 1.5; margin: 0 0 12px; }
 .tour-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.tour-step-counter { font-size: 11px; color: var(--t3); font-weight: 700; }
+.tour-step-counter { font-size: 11px; color: var(--t2); font-weight: 700; }
 .tour-nav-buttons { display: flex; gap: 8px; margin-left: auto; }
 
 /* Karma History (Feature: Karma Events History) */

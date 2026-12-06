@@ -17,12 +17,12 @@ import { PlanActionsMenuComponent, PlanMenuAction } from '../plan-actions-menu/p
 
       <button class="lang-drop-btn" data-testid="lang-switch" type="button"
               (click)="facade.switchLocale(facade.locale.other())"
-              i18n-aria-label="@@nav.langSwitch" aria-label="Cambiar idioma">
+              [attr.aria-label]="langCode() + ' · ' + langSwitchLabel">
         <img [src]="facade.locale.current() === 'es-CL' ? 'https://flagcdn.com/w20/cl.jpg' : 'https://flagcdn.com/w20/us.jpg'"
              [attr.srcset]="facade.locale.current() === 'es-CL' ? 'https://flagcdn.com/w40/cl.jpg 2x' : 'https://flagcdn.com/w40/us.jpg 2x'" width="20" height="15"
              [alt]="facade.locale.current() === 'es-CL' ? 'ES' : 'EN'"
              class="lang-nav-flag" />
-        <span>{{ facade.locale.current() === 'es-CL' ? 'ES' : 'EN' }}</span>
+        <span>{{ langCode() }}</span>
       </button>
 
       @if (facade.auth.isLoggedIn() && facade.karma.karma() !== null) {
@@ -178,6 +178,9 @@ import { PlanActionsMenuComponent, PlanMenuAction } from '../plan-actions-menu/p
 })
 export class NavMobileComponent {
   readonly facade = inject(NavFacadeService);
+  /** The lang button's visible code; its aria-label starts with it (WCAG 2.5.3 label-in-name). */
+  readonly langCode = () => (this.facade.locale.current() === 'es-CL' ? 'ES' : 'EN');
+  readonly langSwitchLabel = $localize`:@@nav.langSwitch:Cambiar idioma`;
   private readonly router = inject(Router);
 
   logoClick    = output<void>();

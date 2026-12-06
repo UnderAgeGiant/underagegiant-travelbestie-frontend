@@ -333,3 +333,18 @@ describe('NavMobileComponent — language flags are sized (a11y/CLS)', () => {
     }
   });
 });
+
+describe('NavMobileComponent — language button name (label-content-name-mismatch)', () => {
+  it('aria-label starts with the visible language code', () => {
+    TestBed.configureTestingModule({
+      imports: [NavMobileComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(NavMobileComponent);
+    fixture.detectChanges();
+    const btn = fixture.nativeElement.querySelector('[data-testid="lang-switch"]') as HTMLButtonElement;
+    const code = (btn.querySelector('span') as HTMLElement).textContent!.trim();
+    expect(code).toMatch(/^(ES|EN)$/);
+    expect(btn.getAttribute('aria-label')).toBe(`${code} · Cambiar idioma`);
+  });
+});
