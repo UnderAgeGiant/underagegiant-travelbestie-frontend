@@ -3,6 +3,7 @@ import { belowFoldReady, markHeroPending, markHeroSettled } from '../../core/uti
 import { NgClass } from '@angular/common';
 import { seenNearSlides } from '../../core/utils/near-slide.util';
 import { sizedImageUrl } from '../../core/utils/sized-image-url.util';
+import heroPreload from './hero-preload.json';
 
 export interface Slide {
   url: string;
@@ -12,8 +13,9 @@ export interface Slide {
   grad: string;
 }
 
+// Slide 0 (the LCP image) lives in hero-preload.json: the landing shells preload it (scripts/hero-preload.mjs), and a spec pins its srcset.
 export const SLIDES: Slide[] = [
-  { url: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1920&q=60', city: 'Paris', country: 'France', attr: 'Eiffel Tower', grad: 'linear-gradient(135deg,#8B5CF6,#EC4899)' },
+  { url: heroPreload.url, city: 'Paris', country: 'France', attr: 'Eiffel Tower', grad: 'linear-gradient(135deg,#8B5CF6,#EC4899)' },
   { url: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1920&q=60', city: 'Tokyo', country: 'Japan', attr: 'Shinjuku at Night', grad: 'linear-gradient(135deg,#EC4899,#F97316)' },
   { url: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1920&q=60', city: 'Rome', country: 'Italy', attr: 'The Colosseum', grad: 'linear-gradient(135deg,#F59E0B,#EF4444)' },
   { url: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1920&q=60', city: 'Santorini', country: 'Greece', attr: 'Oia at Sunset', grad: 'linear-gradient(135deg,#3B82F6,#8B5CF6)' },

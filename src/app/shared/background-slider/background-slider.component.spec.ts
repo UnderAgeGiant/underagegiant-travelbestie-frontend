@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BackgroundSliderComponent } from './background-slider.component';
+import { BackgroundSliderComponent, SLIDES } from './background-slider.component';
+import heroPreload from './hero-preload.json';
 
 const mockPageLoaded = signal(true);
 jest.mock('../../core/utils/after-page-load.util', () => ({ belowFoldReady: () => mockPageLoaded, markHeroPending: jest.fn(), markHeroSettled: jest.fn() }));
@@ -127,5 +128,17 @@ describe('BackgroundSliderComponent — waits for page load (F87 round 2)', () =
       expect(img.getAttribute('srcset')).toMatch(/q=60/);
       expect(img.getAttribute('srcset')).not.toMatch(/q=80/);
     }
+  });
+});
+
+describe('BackgroundSliderComponent — hero preload (F87 round 3)', () => {
+  it('slide 0 srcset matches hero-preload.json', () => {
+    const fixture = TestBed.createComponent(BackgroundSliderComponent);
+    fixture.componentRef.setInput('activeIdx', 0);
+    fixture.detectChanges();
+    const img = fixture.nativeElement.querySelector('.bg-slide img') as HTMLImageElement;
+    expect(img.getAttribute('srcset')).toBe(heroPreload.srcset);
+    expect(img.getAttribute('sizes')).toBe(heroPreload.sizes);
+    expect(SLIDES[0].url).toBe(heroPreload.url);
   });
 });
