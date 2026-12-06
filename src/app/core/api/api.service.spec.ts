@@ -882,6 +882,15 @@ describe('ApiService.getFeatured() — per-session cache (F87)', () => {
     expect(got.map(t => t.id)).toEqual(['new']);
   });
 
+  it('still serves the session cache when the localStorage cleanup throws', () => {
+    sessionStorage.setItem(KEY, JSON.stringify([trip('a')]));
+    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => { throw new Error('blocked'); });
+    let got: FeaturedTrip[] = [];
+    service.getFeatured().subscribe(r => (got = r));
+    expect(got.map(t => t.id)).toEqual(['a']);
+    http.expectNone(r => r.url.endsWith('/featured'));
+  });
+
   it('falls through to the network when storage throws', () => {
     jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
     jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });

@@ -292,6 +292,9 @@ export function loadTurnstileScript(): Promise<void> {
             <div style="display:flex;justify-content:center;padding-bottom:4px">
               @if (loginMode() === 'login' || (loginMode() === 'register' && !otpStep())) {
                 <div id="tb-turnstile"></div>
+                @if (turnstileLoadFailed()) {
+                  <p class="auth-turnstile-error" role="alert" style="margin:0;font-size:11px;color:oklch(50% 0.18 25);text-align:center;padding:4px 8px;background:oklch(97% 0.03 25);border-radius:8px" i18n="@@auth.turnstileLoadError">No pudimos cargar la verificación. Desactiva el bloqueador de anuncios o recarga la página.</p>
+                }
               }
             </div>
             <div style="display:flex;gap:8px;width:100%">
@@ -434,6 +437,8 @@ export class AuthModalComponent {
 
   // captcha / otp
   captchaToken = signal('');
+  /** The Turnstile script failed to load (ad blocker, network): shown inline; reopening the modal retries. */
+  readonly turnstileLoadFailed = signal(false);
   acceptTerms  = signal(false);
   otpStep        = signal(false);
   otpCode        = signal('');
@@ -483,7 +488,8 @@ export class AuthModalComponent {
         if (this.authModal.mode() === 'register') untracked(() => this.switchToRegister());
         this.initAttempts = 0;
         // Render after the script loads; renderTurnstile() no-ops if the modal closed meanwhile or a widget already exists.
-        loadTurnstileScript().then(() => setTimeout(() => this.renderTurnstile(), 0), () => {});
+        this.turnstileLoadFailed.set(false);
+        loadTurnstileScript().then(() => setTimeout(() => this.renderTurnstile(), 0), () => this.turnstileLoadFailed.set(true));
       } else {
         this.destroyTurnstile();
         this.otpStep.set(false);

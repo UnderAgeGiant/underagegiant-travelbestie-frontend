@@ -459,9 +459,9 @@ export class ApiService {
   getFeatured(): Observable<FeaturedTrip[]> {
     if (this.useMocks) return of([]);
 
+    // ponytail: clears the old 24 h localStorage cache; delete after 2027-01-06.
+    try { localStorage.removeItem(this.FEATURED_CACHE_KEY); } catch { /* non-fatal */ }
     try {
-      // ponytail: clears the old 24 h localStorage cache; delete after 2027-01-06.
-      localStorage.removeItem(this.FEATURED_CACHE_KEY);
       const raw = sessionStorage.getItem(this.FEATURED_CACHE_KEY);
       if (raw) return of(JSON.parse(raw) as FeaturedTrip[]);
     } catch { /* non-fatal — fall through to network */ }

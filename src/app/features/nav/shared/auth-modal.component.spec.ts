@@ -474,4 +474,24 @@ describe('AuthModalComponent — Turnstile loads on demand (F87)', () => {
     // Earlier tests' destroyed instances may still retry into their own detached DOM; count this modal only.
     expect(render.mock.calls.filter(([el]) => fixture.nativeElement.contains(el))).toHaveLength(1);
   });
+
+  it('shows an inline error when the script fails to load, keeps submit disabled, and retries on reopen', async () => {
+    const authModal = TestBed.inject(AuthModalService);
+    const fixture = TestBed.createComponent(AuthModalComponent);
+    fixture.detectChanges();
+    authModal.openLogin(); fixture.detectChanges();
+    scripts()[0].dispatchEvent(new Event('error'));
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.auth-turnstile-error')?.textContent).toContain('No pudimos cargar la verificación');
+    const submit = Array.from(el.querySelectorAll('.modal-foot button.btn-primary')) as HTMLButtonElement[];
+    expect(submit.length).toBe(1);
+    expect(submit[0].disabled).toBe(true);
+
+    authModal.close(); fixture.detectChanges();
+    authModal.openLogin(); fixture.detectChanges();
+    expect(scripts()).toHaveLength(1);   // the failed tag was dropped; reopening appended a new one
+    expect(el.querySelector('.auth-turnstile-error')).toBeNull();
+  });
 });

@@ -96,6 +96,9 @@ describe('AttractionImgDirective — Vercel image proxy (tbAttImgProxy)', () => 
     return { fixture, img: fixture.nativeElement.querySelector('img') as HTMLImageElement };
   }
 
+  beforeEach(() => sessionStorage.removeItem('tb:img-proxy-down'));
+  afterEach(() => sessionStorage.removeItem('tb:img-proxy-down'));
+
   it('routes a Wikimedia photo through /_vercel/image at the sized url', () =>
     expect(setup(ORIG).img.getAttribute('src')).toBe(proxied(SIZED_960)));
 
@@ -105,6 +108,18 @@ describe('AttractionImgDirective — Vercel image proxy (tbAttImgProxy)', () => 
   it('never upscales a small thumb: the url param keeps 330px', () => {
     const small = 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/X.jpg/330px-X.jpg';
     expect(setup(small).img.getAttribute('src')).toBe(proxied(small));
+  });
+
+  it('one proxy error trips the session breaker: later instances start at the sized url', () => {
+    const { img } = setup(ORIG);
+    img.dispatchEvent(new Event('error'));
+    expect(sessionStorage.getItem('tb:img-proxy-down')).toBe('1');
+    const second = TestBed.createComponent(ProxyHostComponent);
+    second.componentInstance.url = ORIG2;
+    second.detectChanges();
+    const src = (second.nativeElement.querySelector('img') as HTMLImageElement).getAttribute('src')!;
+    expect(src).not.toContain('/_vercel/image');
+    expect(src).toContain('960px-Other_Photo.png');
   });
 
   it('on error falls back to the plain sized url, then the original, then emits', () => {

@@ -82,6 +82,10 @@
         <source>Cambiar idioma</source>
         <target>Change language</target>
       </trans-unit>
+      <trans-unit id="auth.turnstileLoadError" datatype="html">
+        <source>No pudimos cargar la verificación. Desactiva el bloqueador de anuncios o recarga la página.</source>
+        <target>We couldn't load the verification. Turn off your ad blocker or reload the page.</target>
+      </trans-unit>
       <trans-unit id="nav.guidePromoLabel" datatype="html">
         <source>Guía de destino a:</source>
         <target>Destination guide:</target>
