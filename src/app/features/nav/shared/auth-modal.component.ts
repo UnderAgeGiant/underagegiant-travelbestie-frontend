@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, effect, untracked } from '@angular/core';
+import { Component, ElementRef, inject, signal, computed, effect, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AuthModalService } from '../../../core/auth/auth-modal.service';
@@ -13,6 +13,27 @@ import { ReferralService } from '../../../core/referral/referral.service';
 import type { Inviter } from '../../../core/models/referral.model';
 import { environment } from '../../../../environments/environment';
 import { computePasswordStrength, passwordStrengthColor, isPasswordStrengthBarActive } from '../../../core/utils/password-strength.util';
+
+const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+/** Loads Cloudflare Turnstile on first use (not from index.html, so pages that never open the modal skip ~24 KB).
+ *  One <script> however often it is called; the DOM element is the cache. Resolves once `window.turnstile` exists. */
+export function loadTurnstileScript(): Promise<void> {
+  if ((window as any).turnstile) return Promise.resolve();
+  let script = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SRC}"]`);
+  if (!script) {
+    script = document.createElement('script');
+    script.src = TURNSTILE_SRC;
+    script.async = true;
+    document.head.appendChild(script);
+  }
+  const el = script;
+  return new Promise((resolve, reject) => {
+    el.addEventListener('load', () => resolve(), { once: true });
+    // Drop a failed tag so the next open retries instead of waiting on a dead element forever.
+    el.addEventListener('error', () => { el.remove(); reject(new Error('turnstile load failed')); }, { once: true });
+  });
+}
 
 @Component({
   selector: 'app-auth-modal',
@@ -429,6 +450,7 @@ export class AuthModalComponent {
 
   private readonly turnstileWidgetId = signal<string | null>(null);
   private initAttempts = 0;
+  private readonly host = inject(ElementRef);
 
   readonly isEmailValid   = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.loginEmail().trim()));
   readonly passwordsMatch = computed(() =>
@@ -460,7 +482,8 @@ export class AuthModalComponent {
       if (this.authModal.isOpen()) {
         if (this.authModal.mode() === 'register') untracked(() => this.switchToRegister());
         this.initAttempts = 0;
-        setTimeout(() => this.renderTurnstile(), 0);
+        // Render after the script loads; renderTurnstile() no-ops if the modal closed meanwhile or a widget already exists.
+        loadTurnstileScript().then(() => setTimeout(() => this.renderTurnstile(), 0), () => {});
       } else {
         this.destroyTurnstile();
         this.otpStep.set(false);
@@ -484,7 +507,8 @@ export class AuthModalComponent {
   }
 
   private renderTurnstile(): void {
-    const container = document.getElementById('tb-turnstile');
+    // Own host only: a destroyed instance's pending retry must not render into another instance's modal.
+    const container = (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>('#tb-turnstile');
     const ts = (window as any).turnstile;
     if (!container) return;
     if (!ts) {

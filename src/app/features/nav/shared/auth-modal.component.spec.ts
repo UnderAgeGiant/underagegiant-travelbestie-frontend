@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ApiService } from '../../../core/api/api.service';
 import type { Inviter } from '../../../core/models/referral.model';
-import { AuthModalComponent } from './auth-modal.component';
+import { AuthModalComponent, loadTurnstileScript } from './auth-modal.component';
 import { AuthModalService } from '../../../core/auth/auth-modal.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { FirstPlanService } from '../../../core/first-plan/first-plan.service';
@@ -421,5 +421,57 @@ describe('AuthModalComponent — "te invitó" line (F81)', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.loginMode()).toBe('register');
     expect(getInviter).toHaveBeenCalledWith('ana7k2xq');
+  });
+});
+
+describe('AuthModalComponent — Turnstile loads on demand (F87)', () => {
+  const scripts = () => document.querySelectorAll('script[src*="turnstile"]');
+  const tick = () => new Promise(resolve => setTimeout(resolve, 10));
+
+  beforeEach(() => {
+    delete (window as any).turnstile;
+    TestBed.configureTestingModule({
+      imports: [AuthModalComponent],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([])],
+    });
+  });
+  afterEach(() => {
+    scripts().forEach(s => s.remove());
+    delete (window as any).turnstile;
+  });
+
+  it('index.html no longer loads Turnstile on every page', () => {
+    const { readFileSync } = require('fs') as typeof import('fs');
+    expect(readFileSync('src/index.html', 'utf8')).not.toMatch(/turnstile/i);
+  });
+
+  it('appends the script once, however often it is called', async () => {
+    const a = loadTurnstileScript();
+    const b = loadTurnstileScript();
+    expect(scripts()).toHaveLength(1);
+    expect((scripts()[0] as HTMLScriptElement).src).toBe('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+    scripts()[0].dispatchEvent(new Event('load'));
+    await expect(Promise.all([a, b])).resolves.toBeDefined();
+  });
+
+  it('opening the modal loads the script, and the widget renders once after load even if reopened meanwhile', async () => {
+    const authModal = TestBed.inject(AuthModalService);
+    const fixture = TestBed.createComponent(AuthModalComponent);
+    fixture.detectChanges();
+    expect(scripts()).toHaveLength(0);
+
+    authModal.openLogin(); fixture.detectChanges();
+    expect(scripts()).toHaveLength(1);
+    authModal.close(); fixture.detectChanges();
+    authModal.openLogin(); fixture.detectChanges();
+    expect(scripts()).toHaveLength(1);
+
+    const render = jest.fn((_el: HTMLElement) => 'widget-1');
+    (window as any).turnstile = { render, remove: () => {}, reset: () => {} };
+    scripts()[0].dispatchEvent(new Event('load'));
+    await tick();
+    fixture.detectChanges();
+    // Earlier tests' destroyed instances may still retry into their own detached DOM; count this modal only.
+    expect(render.mock.calls.filter(([el]) => fixture.nativeElement.contains(el))).toHaveLength(1);
   });
 });
