@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 const mockPageLoaded = signal(true);
-jest.mock('../../core/utils/after-page-load.util', () => ({ afterPageLoad: () => mockPageLoaded }));
+jest.mock('../../core/utils/after-page-load.util', () => ({ belowFoldReady: () => mockPageLoaded, markHeroPending: jest.fn(), markHeroSettled: jest.fn() }));
 beforeEach(() => mockPageLoaded.set(true));
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';

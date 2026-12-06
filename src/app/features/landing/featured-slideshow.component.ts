@@ -12,7 +12,7 @@ import { WORLD_CITIES } from '../../data/cities.data';
 import { attractionsStatus, getAttractions } from '../../data/attractions.data';
 import { CITY_COVER_PHOTOS } from './city-cover-photos.data';
 import { seenNearSlides } from '../../core/utils/near-slide.util';
-import { afterPageLoad } from '../../core/utils/after-page-load.util';
+import { belowFoldReady } from '../../core/utils/after-page-load.util';
 
 @Component({
     selector: 'tb-featured-slideshow',
@@ -75,8 +75,8 @@ export class FeaturedSlideshowComponent implements OnInit, OnDestroy {
   protected readonly running   = signal(false);
   private readonly loaded      = signal(false);
   protected readonly loadedSlides = seenNearSlides(this.activeIdx, () => this.trips().length);
-  /** Covers are below the first screen: they wait for page load so the hero (LCP) image downloads alone. */
-  protected readonly pageLoaded = afterPageLoad();
+  /** Covers are below the first screen: they wait for the hero image (or page load) so the hero (LCP) image downloads alone. */
+  protected readonly pageLoaded = belowFoldReady();
 
   // Host binding helpers — start hidden until loaded with trips
   get hostDisplay(): string | null {

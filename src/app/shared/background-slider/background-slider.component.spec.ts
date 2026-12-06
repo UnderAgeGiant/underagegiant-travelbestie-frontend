@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { BackgroundSliderComponent } from './background-slider.component';
 
 const mockPageLoaded = signal(true);
-jest.mock('../../core/utils/after-page-load.util', () => ({ afterPageLoad: () => mockPageLoaded }));
+jest.mock('../../core/utils/after-page-load.util', () => ({ belowFoldReady: () => mockPageLoaded, markHeroPending: jest.fn(), markHeroSettled: jest.fn() }));
 beforeEach(() => mockPageLoaded.set(true));
 
 describe('BackgroundSliderComponent — nearby-slide loading', () => {
@@ -99,6 +99,17 @@ describe('BackgroundSliderComponent — waits for page load (F87 round 2)', () =
     mockPageLoaded.set(true);
     fixture.detectChanges();
     expect(imgSlides(fixture.nativeElement)).toEqual([0, 1, 2, 3, 4, 7]);
+  });
+
+  it('registers as the hero and reports its image settling (load or error)', () => {
+    const util = jest.requireMock('../../core/utils/after-page-load.util');
+    util.markHeroPending.mockClear(); util.markHeroSettled.mockClear();
+    const img = create(0).nativeElement.querySelector('.bg-slide img') as HTMLImageElement;
+    expect(util.markHeroPending).toHaveBeenCalledTimes(1);
+    expect(util.markHeroSettled).not.toHaveBeenCalled();
+    img.dispatchEvent(new Event('load'));
+    img.dispatchEvent(new Event('error'));
+    expect(util.markHeroSettled).toHaveBeenCalledTimes(2);
   });
 
   it('asks Unsplash for q=60', () => {

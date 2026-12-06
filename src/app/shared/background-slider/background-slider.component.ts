@@ -1,5 +1,5 @@
 import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
-import { afterPageLoad } from '../../core/utils/after-page-load.util';
+import { belowFoldReady, markHeroPending, markHeroSettled } from '../../core/utils/after-page-load.util';
 import { NgClass } from '@angular/common';
 import { seenNearSlides } from '../../core/utils/near-slide.util';
 import { sizedImageUrl } from '../../core/utils/sized-image-url.util';
@@ -33,7 +33,8 @@ export const SLIDES: Slide[] = [
         <div [ngClass]="['bg-slide', activeIdx() === $index ? 'active' : '']">
           @if (loaded().has($index)) {
             <img [src]="slide.url" [attr.srcset]="srcsets[$index]" sizes="100vw" [alt]="slide.city"
-                 [attr.fetchpriority]="$index === 0 ? 'high' : null" [attr.loading]="$index === 0 ? null : 'lazy'" />
+                 [attr.fetchpriority]="$index === 0 ? 'high' : null" [attr.loading]="$index === 0 ? null : 'lazy'"
+                 (load)="imageSettled()" (error)="imageSettled()" />
           }
           <div class="bg-overlay"></div>
         </div>
@@ -59,12 +60,20 @@ export class BackgroundSliderComponent {
   readonly slides = SLIDES;
   protected readonly srcsets = SLIDES.map(s => ([640, 1280, 1920] as const).map(w => `${sizedImageUrl(s.url, w)} ${w}w`).join(', '));
   private readonly seen = seenNearSlides(this.activeIdx, () => SLIDES.length);
-  private readonly pageLoaded = afterPageLoad();
-  /** Until the page has loaded only the active slide (the LCP image) renders; after it, every slide seen near the active one. */
+  private readonly pageLoaded = belowFoldReady();
+  /** Until the hero image (LCP) has loaded only the active slide renders; after it, every slide seen near the active one. */
   protected readonly loaded = computed<ReadonlySet<number>>(() => {
     const seen = this.seen();   // read always, so slides passed before load are still in the set afterwards
     return this.pageLoaded() ? seen : new Set([this.activeIdx()]);
   });
+
+  constructor() {
+    markHeroPending();
+  }
+
+  protected imageSettled(): void {
+    markHeroSettled();
+  }
 
   protected dotLabel(i: number): string {
     return $localize`:@@slider.dotLabel:Ver foto ${i + 1}:n: de ${SLIDES.length}:total:: ${SLIDES[i].city}:city:`;
