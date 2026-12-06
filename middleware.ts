@@ -81,8 +81,10 @@ export default async function middleware(request: Request): Promise<Response> {
     });
   }
 
-  // 4. Known app route → locale bundle (unchanged behaviour).
-  const response = rewrite(new URL(shell, url));
+  // 4. Known app route → locale bundle. `/` gets the landing shell: the same file plus a preload for the hero
+  //    image (scripts/hero-preload.mjs), so no other route downloads the hero.
+  const target = url.pathname === '/' ? (locale === 'en-US' ? '/index.landing.en-US.html' : '/index.landing.html') : shell;
+  const response = rewrite(new URL(target, url));
   response.headers.set('Cache-Control', NO_STORE);
   return response;
 }

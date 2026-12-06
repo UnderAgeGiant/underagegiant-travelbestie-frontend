@@ -55,5 +55,6 @@ createServer((req, res) => {
   const prefersEnglish = /^en/i.test(req.headers['accept-language'] ?? '');
   const useEnglish     = cookieLocale === 'en-US' || (!cookieLocale && prefersEnglish);
 
-  send(res, join(DIST, useEnglish ? 'index.en-US.html' : 'index.html'));      // SPA fallback, locale-routed
+  const landing = pathname === '/' ? 'landing.' : '';                          // / gets the hero-preload shell (middleware.ts)
+  send(res, join(DIST, useEnglish ? `index.${landing}en-US.html` : `index.${landing}html`)); // SPA fallback, locale-routed
 }).listen(PORT, () => console.log(`serve-preview: http://localhost:${PORT} (mirrors vercel.json locale routing)`));
