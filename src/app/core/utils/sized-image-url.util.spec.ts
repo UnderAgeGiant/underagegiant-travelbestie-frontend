@@ -24,9 +24,17 @@ describe('sizedImageUrl', () => {
   it.each([
     'https://upload.wikimedia.org/wikipedia/commons/a/ab/Map.svg',
     'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Doc.pdf/page1-500px-Doc.pdf.jpg',
-    'https://images.unsplash.com/photo-1564507592333-87154ceb8e23?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1564507592333-87154ceb8e23?auto=format&fit=crop&q=80',
     'https://live.staticflickr.com/1/2_3.jpg',
     'https://www.civitatis.com/f/francia/paris/visita-guiada-paris-v02-grid.jpg',
     'not a url',
   ])('leaves %s unchanged', (u) => expect(sizedImageUrl(u, 500)).toBe(u));
+
+  it('rewrites the Unsplash w= param', () =>
+    expect(sizedImageUrl('https://images.unsplash.com/photo-1?auto=format&fit=crop&w=1920&q=80', 640)).toBe(
+      'https://images.unsplash.com/photo-1?auto=format&fit=crop&w=640&q=80',
+    ));
+
+  it('rewrites w= when it is the first Unsplash param', () =>
+    expect(sizedImageUrl('https://images.unsplash.com/photo-1?w=1920&q=80', 1280)).toBe('https://images.unsplash.com/photo-1?w=1280&q=80'));
 });
