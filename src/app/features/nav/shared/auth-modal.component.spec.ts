@@ -424,6 +424,105 @@ describe('AuthModalComponent — "te invitó" line (F81)', () => {
   });
 });
 
+describe('AuthModalComponent — Turnstile tokens are single-use (F88)', () => {
+  let fixture: ComponentFixture<AuthModalComponent>;
+  let auth: AuthService;
+  let render: jest.Mock;
+  let remove: jest.Mock;
+  const el = () => fixture.nativeElement as HTMLElement;
+  const tick = () => new Promise(resolve => setTimeout(resolve, 10));
+  const errText = () => el().querySelector('.modal-foot')!.textContent ?? '';
+
+  beforeEach(async () => {
+    localStorage.clear();
+    render = jest.fn(() => 'w');
+    remove = jest.fn();
+    (window as any).turnstile = { render, remove, reset: () => {} };
+    TestBed.configureTestingModule({
+      imports: [AuthModalComponent],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([])],
+    });
+    auth = TestBed.inject(AuthService);
+    fixture = TestBed.createComponent(AuthModalComponent);
+    TestBed.inject(AuthModalService).openLogin();
+    fixture.detectChanges();
+    await tick();
+    const c = fixture.componentInstance;
+    c.loginEmail.set('a@b.cl');
+    c.loginPassword.set('secret123');
+    c.captchaToken.set('tok-1');
+  });
+  afterEach(() => { delete (window as any).turnstile; });
+
+  it.each([
+    ['success', () => of({ token: 't', user: { name: 'A', email: 'a@b.cl' } } as any)],
+    ['error', () => throwError(() => ({ code: 'WRONG_PASSWORD' }))],
+  ])('login passes the token, then clears and re-renders the widget (%s)', async (_, result) => {
+    const login = jest.spyOn(auth, 'login').mockReturnValue(result());
+    render.mockClear();
+    fixture.componentInstance.doAuth();
+    expect(login).toHaveBeenCalledWith('a@b.cl', 'secret123', 'tok-1');
+    expect(fixture.componentInstance.captchaToken()).toBe('');
+    expect(remove).toHaveBeenCalledWith('w');
+  });
+
+  it('a failed login retries with a fresh token, not the used one', async () => {
+    const login = jest.spyOn(auth, 'login').mockReturnValue(throwError(() => ({ code: 'WRONG_PASSWORD' })));
+    fixture.componentInstance.doAuth();
+    await tick();
+    fixture.componentInstance.captchaToken.set('tok-2');   // widget callback after re-render
+    fixture.componentInstance.doAuth();
+    expect(login.mock.calls.map(c => c[2])).toEqual(['tok-1', 'tok-2']);
+  });
+
+  it('request-otp passes the token and clears it; the code step keeps a widget and resend needs a new token', async () => {
+    const c = fixture.componentInstance;
+    c.switchToRegister();
+    c.loginName.set('Ana');
+    c.captchaToken.set('tok-1');
+    const req = jest.spyOn(auth, 'requestOtp').mockReturnValue(of(undefined));
+    c.sendOtp();
+    expect(req).toHaveBeenLastCalledWith('a@b.cl', 'tok-1');
+    expect(c.captchaToken()).toBe('');
+    fixture.detectChanges();
+    await tick();
+    fixture.detectChanges();
+    expect(c.otpStep()).toBe(true);
+    expect(el().querySelector('#tb-turnstile')).not.toBeNull();
+    const resend = el().querySelector('[data-testid="otp-resend"]') as HTMLButtonElement;
+    expect(resend.disabled).toBe(true);
+    resend.click();
+    expect(req).toHaveBeenCalledTimes(1);
+
+    c.captchaToken.set('tok-2');
+    fixture.detectChanges();
+    expect(resend.disabled).toBe(false);
+    resend.click();
+    expect(req).toHaveBeenLastCalledWith('a@b.cl', 'tok-2');
+    expect(c.captchaToken()).toBe('');
+  });
+
+  it.each([
+    ['CAPTCHA_UNAVAILABLE', 'No pudimos verificar la seguridad. Inténtalo en unos minutos.'],
+    ['CAPTCHA_FAILED', 'La verificación de seguridad falló. Inténtalo de nuevo.'],
+    ['CAPTCHA_REQUIRED', 'La verificación de seguridad falló. Inténtalo de nuevo.'],
+  ])('%s shows its own message on login and on request-otp', (code, text) => {
+    const c = fixture.componentInstance;
+    jest.spyOn(auth, 'login').mockReturnValue(throwError(() => ({ code })));
+    c.doAuth();
+    fixture.detectChanges();
+    expect(errText()).toContain(text);
+    expect(auth.currentUser()).toBeNull();
+
+    c.switchToRegister();
+    c.captchaToken.set('tok-3');
+    jest.spyOn(auth, 'requestOtp').mockReturnValue(throwError(() => ({ code })));
+    c.sendOtp();
+    fixture.detectChanges();
+    expect(errText()).toContain(text);
+  });
+});
+
 describe('AuthModalComponent — Turnstile loads on demand (F87)', () => {
   const scripts = () => document.querySelectorAll('script[src*="turnstile"]');
   const tick = () => new Promise(resolve => setTimeout(resolve, 10));

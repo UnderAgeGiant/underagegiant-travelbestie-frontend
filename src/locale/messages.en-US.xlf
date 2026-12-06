@@ -82,6 +82,14 @@
         <source>Cambiar idioma</source>
         <target>Change language</target>
       </trans-unit>
+      <trans-unit id="auth.captchaFailed" datatype="html">
+        <source>La verificación de seguridad falló. Inténtalo de nuevo.</source>
+        <target>The security check failed. Please try again.</target>
+      </trans-unit>
+      <trans-unit id="auth.captchaUnavailable" datatype="html">
+        <source>No pudimos verificar la seguridad. Inténtalo en unos minutos.</source>
+        <target>We couldn't run the security check. Please try again in a few minutes.</target>
+      </trans-unit>
       <trans-unit id="auth.turnstileLoadError" datatype="html">
         <source>No pudimos cargar la verificación. Desactiva el bloqueador de anuncios o recarga la página.</source>
         <target>We couldn't load the verification. Turn off your ad blocker or reload the page.</target>

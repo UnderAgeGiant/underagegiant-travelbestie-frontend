@@ -66,13 +66,14 @@ export class AuthService {
     }
   }
 
-  login(email: string, password: string): Observable<{ token: string; user: AuthUser }> {
+  /** `turnstileToken` rides next to the ciphertext, not inside it: RSA-4096 OAEP holds ≤ 446 bytes (contract §1.3). */
+  login(email: string, password: string, turnstileToken: string): Observable<{ token: string; user: AuthUser }> {
     if (environment.useMocks) {
       return of(this.mockSession(email.split('@')[0], email));
     }
     return from(this.encryptPayload({ email, password })).pipe(
       switchMap(body => this.http.post<{ token: string; user: AuthUser }>(
-        `${environment.apiUrl}/auth/login`, body,
+        `${environment.apiUrl}/auth/login`, { ...body, turnstileToken },
         { withCredentials: true, headers: this.anonymousIdHeaders() },
       )),
       tap(res => this.setTokens(res.token, res.user)),
@@ -104,9 +105,9 @@ export class AuthService {
     );
   }
 
-  requestOtp(email: string): Observable<void> {
+  requestOtp(email: string, turnstileToken: string): Observable<void> {
     if (environment.useMocks) return of(undefined);
-    return this.http.post<void>(`${environment.apiUrl}/auth/request-otp`, { email }).pipe(
+    return this.http.post<void>(`${environment.apiUrl}/auth/request-otp`, { email, turnstileToken }).pipe(
       catchError((err: unknown) => throwError(() => Object.assign(new Error(this.classifyHttpStatus(err)), { code: this.classifyHttpStatus(err) }))),
     );
   }
@@ -265,6 +266,8 @@ export class AuthService {
 
   private classifyHttpStatus(err: unknown): string {
     if (err instanceof HttpErrorResponse) {
+      const code: unknown = err.error?.code;
+      if (typeof code === 'string' && code.startsWith('CAPTCHA_')) return code;   // F88: shown with its own copy
       if (err.status === 429) return 'RATE_LIMITED';
       if (err.status === 401) return 'UNAUTHORIZED';
       if (err.status === 400) return 'BAD_REQUEST';

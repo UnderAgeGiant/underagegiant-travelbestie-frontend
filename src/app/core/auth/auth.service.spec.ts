@@ -34,7 +34,7 @@ describe('AuthService', () => {
     // synchronous Observable so from(observable) emits immediately and the HTTP
     // call is available synchronously for http.expectOne().
     jest.spyOn(service as any, 'encryptPayload').mockReturnValue(of({ encryptedPayload: 'fake' }));
-    service.login('test@test.com', 'pass').subscribe();
+    service.login('test@test.com', 'pass', 'tok').subscribe();
 
     const req = http.expectOne(r => r.url.includes('/auth/login'));
     // The refresh token now arrives as an HttpOnly cookie the test backend does not model.
@@ -47,7 +47,7 @@ describe('AuthService', () => {
 
   it('login sends X-Anonymous-Id so the backend can migrate anon seen-state onto this account', () => {
     jest.spyOn(service as any, 'encryptPayload').mockReturnValue(of({ encryptedPayload: 'fake' }));
-    service.login('test@test.com', 'pass').subscribe();
+    service.login('test@test.com', 'pass', 'tok').subscribe();
 
     const req = http.expectOne(r => r.url.includes('/auth/login'));
     expect(req.request.headers.get('X-Anonymous-Id')).toMatch(/^[0-9a-f-]{36}$/i);
@@ -163,4 +163,48 @@ describe('AuthService boot-time silent refresh (NG0200 regression)', () => {
     req.flush({ token: 'fresh.jwt.token', user: { name: 'Test', email: 'test@test.com' } });
     http.verify();
   }));
+});
+
+describe('AuthService — Turnstile token (F88)', () => {
+  let service: AuthService;
+  let http: HttpTestingController;
+  let encrypt: jest.SpyInstance;
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({ providers: [AuthService, provideHttpClient(withXhr()), provideHttpClientTesting()] });
+    service = TestBed.inject(AuthService);
+    http = TestBed.inject(HttpTestingController);
+    encrypt = jest.spyOn(service as any, 'encryptPayload').mockReturnValue(of({ encryptedPayload: 'fake' }));
+  });
+  afterEach(() => http.verify());
+
+  it('login sends the token as a plain field next to encryptedPayload (RSA plaintext cap, contract §1.3)', () => {
+    service.login('a@b.cl', 'pw', 'tok-1').subscribe();
+    expect(encrypt).toHaveBeenCalledWith({ email: 'a@b.cl', password: 'pw' });
+    const req = http.expectOne(r => r.url.endsWith('/auth/login'));
+    expect(req.request.body).toEqual({ encryptedPayload: 'fake', turnstileToken: 'tok-1' });
+    req.flush({ token: 't', user: { name: 'A', email: 'a@b.cl' } });
+  });
+
+  it('requestOtp posts the token in the plain body', () => {
+    service.requestOtp('a@b.cl', 'tok-2').subscribe();
+    const req = http.expectOne(r => r.url.endsWith('/auth/request-otp'));
+    expect(req.request.body).toEqual({ email: 'a@b.cl', turnstileToken: 'tok-2' });
+    req.flush(null);
+  });
+
+  it.each([
+    [400, 'CAPTCHA_REQUIRED'],
+    [403, 'CAPTCHA_FAILED'],
+    [503, 'CAPTCHA_UNAVAILABLE'],
+  ])('a %i %s keeps its code on login and requestOtp', (status, code) => {
+    const got: string[] = [];
+    service.login('a@b.cl', 'pw', 't').subscribe({ error: e => got.push(e.code) });
+    http.expectOne(r => r.url.endsWith('/auth/login')).flush({ error: 'x', code }, { status, statusText: 'x' });
+    service.requestOtp('a@b.cl', 't').subscribe({ error: e => got.push(e.code) });
+    http.expectOne(r => r.url.endsWith('/auth/request-otp')).flush({ error: 'x', code }, { status, statusText: 'x' });
+    expect(got).toEqual([code, code]);
+  });
 });
