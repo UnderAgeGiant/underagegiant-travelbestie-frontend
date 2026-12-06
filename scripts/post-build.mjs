@@ -67,6 +67,7 @@ import { existsSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
 import { injectSeoHead, buildRobotsTxt } from './seo-head.mjs';
 import { buildCityPages } from './city-pages.mjs';
+import { heroPreloadTag, injectHeroPreload } from './hero-preload.mjs';
 
 const DIST = join('dist', 'underagegiant-travelbestie-frontend', 'browser');
 const PUBLIC = 'public';
@@ -96,6 +97,13 @@ function publishIndex(locale, indexTargetName) {
 
 publishIndex('es-CL', 'index.html');
 publishIndex('en-US', 'index.en-US.html');
+
+// Landing shells for `/` only (middleware.ts): the published shells plus a preload for hero slide 0 (the LCP image).
+const heroTag = heroPreloadTag(JSON.parse(readFileSync(join('src', 'app', 'shared', 'background-slider', 'hero-preload.json'), 'utf8')));
+for (const [from, to] of [['index.html', 'index.landing.html'], ['index.en-US.html', 'index.landing.en-US.html']]) {
+  writeFileSync(join(DIST, to), injectHeroPreload(readFileSync(join(DIST, from), 'utf8'), heroTag), 'utf8');
+  console.log(`post-build: wrote ${to} (${from} + hero slide 0 preload)`);
+}
 
 cpSync(PUBLIC, DIST, { recursive: true });
 console.log(`post-build: copied ${PUBLIC}/ -> dist root (locale-independent assets, fixes runtime-referenced <img> paths)`);
