@@ -1,6 +1,6 @@
 import { AttractionImgDirective } from '../../shared/attraction-img/attraction-img.directive';
 import {
-  ChangeDetectionStrategy, Component, inject, signal, OnInit, OnDestroy,
+  AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, signal, OnInit, OnDestroy,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgClass } from '@angular/common';
@@ -69,7 +69,7 @@ import { belowFoldReady } from '../../core/utils/after-page-load.util';
 }
   `
 })
-export class FeaturedSlideshowComponent implements OnInit, OnDestroy {
+export class FeaturedSlideshowComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly trips     = signal<FeaturedTrip[]>([]);
   protected readonly activeIdx = signal(0);
   protected readonly running   = signal(false);
@@ -89,15 +89,19 @@ export class FeaturedSlideshowComponent implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly locale = inject(LocaleService);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private timer?: ReturnType<typeof setInterval>;
   private readonly INTERVAL = 5000;
+  /** F87 round 4: auto-advance only once S2 is on screen, so no crossfade runs during the first load (Lighthouse a11y/contrast). */
+  private readonly seen = signal(false);
+  private observer?: IntersectionObserver;
 
   ngOnInit(): void {
     this.api.getFeatured().subscribe({
       next: trips => {
         this.trips.set(trips);
         this.loaded.set(true);
-        if (trips.length > 1) this.startTimer();
+        this.maybeStartTimer();
       },
       error: () => {
         this.trips.set([]);
@@ -106,7 +110,18 @@ export class FeaturedSlideshowComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void { clearInterval(this.timer); }
+  ngAfterViewInit(): void {
+    if (typeof IntersectionObserver === 'undefined') { this.seen.set(true); this.maybeStartTimer(); return; }
+    this.observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      this.observer?.unobserve(this.host.nativeElement);
+      this.seen.set(true);
+      this.maybeStartTimer();
+    }, { threshold: 0.3 });
+    this.observer.observe(this.host.nativeElement);
+  }
+
+  ngOnDestroy(): void { clearInterval(this.timer); this.observer?.disconnect(); }
 
   protected goTo(i: number): void {
     this.activeIdx.set((i + this.trips().length) % this.trips().length);
@@ -153,6 +168,10 @@ export class FeaturedSlideshowComponent implements OnInit, OnDestroy {
     const attrId = trip.stops[0]?.selectedAttractions.find(a => a.attractionId)?.attractionId;
     const att = city ? getAttractions(city).find(a => a.id === attrId) : undefined;
     return (att ? attractionName(att, this.locale.current()) : '').toUpperCase();
+  }
+
+  private maybeStartTimer(): void {
+    if (this.seen() && this.trips().length > 1 && !this.timer) this.startTimer();
   }
 
   private startTimer(): void {

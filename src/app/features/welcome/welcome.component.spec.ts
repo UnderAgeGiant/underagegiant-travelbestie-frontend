@@ -125,3 +125,56 @@ describe('WelcomeComponent — scroll-to-feed pill', () => {
     expect(pill(f)).toBeNull();
   });
 });
+
+describe('hero auto-advance (F87 round 4)', () => {
+  let fixture: ComponentFixture<WelcomeComponent>;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    TestBed.configureTestingModule({
+      imports: [WelcomeComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    fixture = TestBed.createComponent(WelcomeComponent);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  const idx = () => fixture.componentInstance.slideIdx();
+
+  it('holds slide 0 for 10 s', () => {
+    jest.advanceTimersByTime(9999);
+    expect(idx()).toBe(0);
+    jest.advanceTimersByTime(1);
+    expect(idx()).toBe(1);
+  });
+
+  it('then advances every 5 s', () => {
+    jest.advanceTimersByTime(10000);
+    expect(idx()).toBe(1);
+    jest.advanceTimersByTime(5000);
+    expect(idx()).toBe(2);
+    jest.advanceTimersByTime(5000);
+    expect(idx()).toBe(3);
+  });
+
+  it('dot click before the first advance keeps the chosen slide', () => {
+    jest.advanceTimersByTime(3000);
+    fixture.componentInstance.slideIdx.set(4);
+    jest.advanceTimersByTime(6999);
+    expect(idx()).toBe(4);
+    jest.advanceTimersByTime(1);
+    expect(idx()).toBe(5);
+    jest.advanceTimersByTime(5000);
+    expect(idx()).toBe(6);
+  });
+
+  it('clears both timers on destroy', () => {
+    jest.advanceTimersByTime(3000);
+    fixture.destroy();
+    jest.advanceTimersByTime(20000);
+    expect(fixture.componentInstance.slideIdx()).toBe(0);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+});
