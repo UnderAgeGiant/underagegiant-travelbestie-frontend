@@ -3201,7 +3201,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="privacy.updated" datatype="html">
-        <source>Última actualización: 13 de octubre de 2026</source>
+        <source>Última actualización: 9 de diciembre de 2026</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/legal/privacy.component.ts</context>
           <context context-type="linenumber">16,18</context>
@@ -3313,7 +3313,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="privacy.s7.body" datatype="html">
-        <source>Puedes acceder, corregir o eliminar tu información personal en cualquier momento desde Configuración de cuenta (nombre, nombre de usuario, contraseña, país de residencia), o solicitando la eliminación completa de tu cuenta a través de los canales de contacto indicados en la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>Sobre Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
+        <source>Puedes acceder, corregir o eliminar tu información personal en cualquier momento desde Configuración de cuenta (nombre, nombre de usuario, contraseña, país de residencia), o solicitando la eliminación completa de tu cuenta en la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Eliminación de datos<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/legal/privacy.component.ts</context>
           <context context-type="linenumber">52,53</context>
@@ -3355,7 +3355,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="privacy.s10.body" datatype="html">
-        <source>Si tienes preguntas sobre esta política de privacidad, puedes contactarnos a través de los canales indicados en la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>Sobre Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
+        <source>Si tienes preguntas sobre esta política de privacidad o quieres que eliminemos tus datos, escríbenos desde la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Eliminación de datos<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/legal/privacy.component.ts</context>
           <context context-type="linenumber">67,68</context>

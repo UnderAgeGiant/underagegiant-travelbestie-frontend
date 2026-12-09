@@ -2131,8 +2131,8 @@
         <target>Privacy Policy</target>
       </trans-unit>
       <trans-unit id="privacy.updated" datatype="html">
-        <source>Última actualización: 13 de octubre de 2026</source>
-        <target>Last updated: October 13, 2026</target>
+        <source>Última actualización: 9 de diciembre de 2026</source>
+        <target>Last updated: December 9, 2026</target>
       </trans-unit>
       <trans-unit id="privacy.s1.title" datatype="html">
         <source>1. Qué información recopilamos</source>
@@ -2195,8 +2195,8 @@
         <target>7. Your rights</target>
       </trans-unit>
       <trans-unit id="privacy.s7.body" datatype="html">
-        <source>Puedes acceder, corregir o eliminar tu información personal en cualquier momento desde Configuración de cuenta (nombre, nombre de usuario, contraseña, país de residencia), o solicitando la eliminación completa de tu cuenta a través de los canales de contacto indicados en la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>Sobre Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
-        <target>You can access, correct, or delete your personal information at any time from Account settings (name, username, password, country of residence), or request full account deletion through the contact channels listed on the <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>About Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> page.</target>
+        <source>Puedes acceder, corregir o eliminar tu información personal en cualquier momento desde Configuración de cuenta (nombre, nombre de usuario, contraseña, país de residencia), o solicitando la eliminación completa de tu cuenta en la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Eliminación de datos<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
+        <target>You can access, correct, or delete your personal information at any time from Account settings (name, username, password, country of residence), or request full account deletion on the <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Data deletion<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> page.</target>
       </trans-unit>
       <trans-unit id="privacy.s8.title" datatype="html">
         <source>8. Menores de edad</source>
@@ -2219,8 +2219,8 @@
         <target>10. Contact</target>
       </trans-unit>
       <trans-unit id="privacy.s10.body" datatype="html">
-        <source>Si tienes preguntas sobre esta política de privacidad, puedes contactarnos a través de los canales indicados en la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>Sobre Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
-        <target>If you have questions about this privacy policy, you can reach us through the channels listed on the <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>About Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> page.</target>
+        <source>Si tienes preguntas sobre esta política de privacidad o quieres que eliminemos tus datos, escríbenos desde la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Eliminación de datos<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
+        <target>If you have questions about this privacy policy or want us to delete your data, write to us from the <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Data deletion<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> page.</target>
       </trans-unit>
 
       <!-- ── lodging.component ── -->

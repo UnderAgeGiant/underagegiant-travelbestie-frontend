@@ -32,4 +32,20 @@ describe('PrivacyComponent', () => {
     expect(el.querySelector('.legal-page')).toBeTruthy();
     expect(el.textContent).toContain('Política de privacidad');
   });
+
+  it('links §7 and §10 to /data-deletion', () => {
+    TestBed.configureTestingModule({
+      imports: [PrivacyComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(PrivacyComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.legal-content a[href="/data-deletion"]')).toHaveLength(2);
+    const sections = Array.from(el.querySelectorAll('.legal-section'));
+    for (const s of [sections[6], sections[9]]) {
+      expect(s.querySelector('a[href="/data-deletion"]')).not.toBeNull();
+      expect(s.querySelector('a[href="/about"]')).toBeNull();
+    }
+  });
 });

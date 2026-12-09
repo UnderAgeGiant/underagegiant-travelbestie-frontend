@@ -13,7 +13,7 @@ import { NavShellComponent } from '../nav/nav-shell.component';
       <div class="legal-content">
         <div class="legal-eyebrow" i18n="@@privacy.eyebrow">Legal</div>
         <h1 class="legal-title" i18n="@@privacy.title">Política de privacidad</h1>
-        <p class="legal-updated" i18n="@@privacy.updated">Última actualización: 13 de octubre de 2026</p>
+        <p class="legal-updated" i18n="@@privacy.updated">Última actualización: 9 de diciembre de 2026</p>
 
         <section class="legal-section">
           <h2 i18n="@@privacy.s1.title">1. Qué información recopilamos</h2>
@@ -49,7 +49,7 @@ import { NavShellComponent } from '../nav/nav-shell.component';
 
         <section class="legal-section">
           <h2 i18n="@@privacy.s7.title">7. Tus derechos</h2>
-          <p i18n="@@privacy.s7.body">Puedes acceder, corregir o eliminar tu información personal en cualquier momento desde Configuración de cuenta (nombre, nombre de usuario, contraseña, país de residencia), o solicitando la eliminación completa de tu cuenta a través de los canales de contacto indicados en la página <a routerLink="/about">Sobre Tripilove</a>.</p>
+          <p i18n="@@privacy.s7.body">Puedes acceder, corregir o eliminar tu información personal en cualquier momento desde Configuración de cuenta (nombre, nombre de usuario, contraseña, país de residencia), o solicitando la eliminación completa de tu cuenta en la página <a routerLink="/data-deletion">Eliminación de datos</a>.</p>
         </section>
 
         <section class="legal-section">
@@ -64,7 +64,7 @@ import { NavShellComponent } from '../nav/nav-shell.component';
 
         <section class="legal-section">
           <h2 i18n="@@privacy.s10.title">10. Contacto</h2>
-          <p i18n="@@privacy.s10.body">Si tienes preguntas sobre esta política de privacidad, puedes contactarnos a través de los canales indicados en la página <a routerLink="/about">Sobre Tripilove</a>.</p>
+          <p i18n="@@privacy.s10.body">Si tienes preguntas sobre esta política de privacidad o quieres que eliminemos tus datos, escríbenos desde la página <a routerLink="/data-deletion">Eliminación de datos</a>.</p>
         </section>
       </div>
     </div>
