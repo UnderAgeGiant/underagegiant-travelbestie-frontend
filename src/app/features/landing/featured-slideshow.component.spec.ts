@@ -8,6 +8,8 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { FeaturedSlideshowComponent } from './featured-slideshow.component';
 import { FeaturedTrip } from '../../core/models/featured-trip.model';
+import { ApiService } from '../../core/api/api.service';
+import { Subject } from 'rxjs';
 
 const TRIP: FeaturedTrip = {
   id: 'share-1', tripName: 'Roma en 5 días', ownerName: 'Ana', ownerEmail: 'a@b.com',
@@ -150,5 +152,94 @@ describe('FeaturedSlideshowComponent — covers wait for page load (F87 round 2)
     mockPageLoaded.set(true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.s2-slide img')).toHaveLength(2);
+  });
+});
+
+describe('FeaturedSlideshowComponent — auto-advance waits until on screen (F87 round 4)', () => {
+  let ioCallback: (entries: Array<{ isIntersecting: boolean }>) => void;
+  let disconnect: jest.Mock;
+  let featured: Subject<FeaturedTrip[]>;
+  const realIO = (global as any).IntersectionObserver;
+  const TRIPS = [TRIP, { ...TRIP, id: 'share-2', tripName: 'Viaje inventado' }];
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    disconnect = jest.fn();
+    (global as any).IntersectionObserver = class {
+      constructor(cb: typeof ioCallback) { ioCallback = cb; }
+      observe() {}
+      unobserve() {}
+      disconnect = disconnect;
+    };
+    featured = new Subject<FeaturedTrip[]>();
+    TestBed.configureTestingModule({
+      imports: [FeaturedSlideshowComponent],
+      providers: [provideRouter([]), { provide: ApiService, useValue: { getFeatured: () => featured } }],
+    });
+  });
+
+  afterEach(() => {
+    (global as any).IntersectionObserver = realIO;
+    jest.useRealTimers();
+  });
+
+  const create = () => {
+    const fixture = TestBed.createComponent(FeaturedSlideshowComponent);
+    fixture.detectChanges();
+    return { fixture, idx: () => (fixture.componentInstance as any).activeIdx() as number };
+  };
+  const seeIt = () => ioCallback([{ isIntersecting: true }]);
+
+  it('does not advance while off screen', () => {
+    const { idx } = create();
+    featured.next(TRIPS);
+    jest.advanceTimersByTime(15000); // odd number of ticks: with 2 trips, 20 s would wrap back to 0
+    expect(idx()).toBe(0);
+  });
+
+  it('advances every 5 s once on screen', () => {
+    const { idx } = create();
+    featured.next(TRIPS);
+    seeIt();
+    jest.advanceTimersByTime(5000);
+    expect(idx()).toBe(1);
+    jest.advanceTimersByTime(5000);
+    expect(idx()).toBe(0);
+  });
+
+  it('starts the timer once', () => {
+    const { idx } = create();
+    featured.next(TRIPS);
+    seeIt(); seeIt(); seeIt();
+    jest.advanceTimersByTime(0); // flush Angular's 0 ms scheduler ticks
+    expect(jest.getTimerCount()).toBe(1);
+    jest.advanceTimersByTime(5000);
+    expect(idx()).toBe(1);
+  });
+
+  it('starts when trips arrive after the section was seen', () => {
+    const { idx } = create();
+    seeIt();
+    featured.next(TRIPS);
+    jest.advanceTimersByTime(5000);
+    expect(idx()).toBe(1);
+  });
+
+  it('falls back without IntersectionObserver', () => {
+    delete (global as any).IntersectionObserver;
+    const { idx } = create();
+    featured.next(TRIPS);
+    jest.advanceTimersByTime(5000);
+    expect(idx()).toBe(1);
+  });
+
+  it('disconnects on destroy', () => {
+    const { fixture } = create();
+    featured.next(TRIPS);
+    seeIt();
+    fixture.destroy();
+    expect(disconnect).toHaveBeenCalled();
+    jest.advanceTimersByTime(0); // flush Angular's 0 ms scheduler ticks
+    expect(jest.getTimerCount()).toBe(0);
   });
 });
