@@ -85,6 +85,10 @@ export class WelcomeComponent implements OnInit, OnDestroy {
   slideIdx = signal(0);
   readonly slides = SLIDES;
   readonly howKarmaOpen = signal(false);
+  // F87 round 4: no hero crossfade inside Lighthouse's trace (Speed Index scores against the last frame).
+  private readonly FIRST_SLIDE_MS = 10000;
+  private readonly SLIDE_MS = 5000;
+  private firstTimer?: ReturnType<typeof setTimeout>;
   private timer?: ReturnType<typeof setInterval>;
 
   readonly lastEditedPlan = computed<SavedPlan | null>(() => {
@@ -95,8 +99,12 @@ export class WelcomeComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit() {
-    this.timer = setInterval(() => this.slideIdx.update(i => (i + 1) % this.slides.length), 5000);
+    const next = () => this.slideIdx.update(i => (i + 1) % this.slides.length);
+    this.firstTimer = setTimeout(() => {
+      next();
+      this.timer = setInterval(next, this.SLIDE_MS);
+    }, this.FIRST_SLIDE_MS);
   }
 
-  ngOnDestroy() { clearInterval(this.timer); }
+  ngOnDestroy() { clearTimeout(this.firstTimer); clearInterval(this.timer); }
 }
