@@ -45,6 +45,7 @@ const FOOTER_PER_CONTINENT = 3;
       <h2 class="landing-footer-col-head" i18n="@@landing.footerColLegal">Legal</h2>
       <a class="landing-footer-link" routerLink="/privacy" i18n="@@landing.footerLinkPrivacy">Política de privacidad</a>
       <a class="landing-footer-link" routerLink="/terms"   i18n="@@landing.footerLinkTerms">Términos de servicio</a>
+      <a class="landing-footer-link" routerLink="/data-deletion" i18n="@@landing.footerLinkDataDeletion">Eliminación de datos</a>
     </div>
     @if (showGuides() && guideBlocks.length) {
       <div class="landing-footer-col">
