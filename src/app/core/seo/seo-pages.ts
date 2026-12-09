@@ -23,6 +23,11 @@ export const privacySeo: RouteSeo = () => ({
   description: $localize`:@@seo.privacy.description:Cómo Tripilove recopila, usa y protege tus datos personales.`,
 });
 
+export const dataDeletionSeo: RouteSeo = () => ({
+  title: $localize`:@@seo.dataDeletion.title:Eliminación de datos | Tripilove`,
+  description: $localize`:@@seo.dataDeletion.description:Cómo pedir que eliminemos tu cuenta de Tripilove o los datos de nuestra automatización de Instagram.`,
+});
+
 export const karmaHistorySeo: RouteSeo = () => ({
   title: $localize`:@@seo.karmaHistory.title:Historial de token | Tripilove`,
   noindex: true,

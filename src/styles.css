@@ -3299,6 +3299,14 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
 .legal-section p {
   font-size: 14px; line-height: 1.7; color: var(--t2);
 }
+/* Data deletion request form (/data-deletion) */
+.dd-form { margin-top: 16px; }
+.dd-scope { border: none; padding: 0; margin-inline: 0; }
+.dd-radio { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--t1); cursor: pointer; margin-bottom: 6px; }
+.dd-radio input { width: 16px; height: 16px; margin: 0; accent-color: var(--lav-d); cursor: pointer; }
+.legal-section .dd-error { font-size: 13px; color: oklch(50% 0.18 25); background: oklch(97% 0.03 25); border-radius: 8px; padding: 8px 12px; margin-top: 12px; }
+#dd-turnstile { min-height: 65px; margin-bottom: 4px; }
+.dd-submit { margin-top: 12px; padding: 10px 22px; }
 
 /* ── Companion mascot: periodic "Asistente Miel" nudges (Feature 54) ── */
 .companion-mascot {

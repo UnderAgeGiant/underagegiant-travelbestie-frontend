@@ -2131,8 +2131,8 @@
         <target>Privacy Policy</target>
       </trans-unit>
       <trans-unit id="privacy.updated" datatype="html">
-        <source>Última actualización: 13 de octubre de 2026</source>
-        <target>Last updated: October 13, 2026</target>
+        <source>Última actualización: 9 de diciembre de 2026</source>
+        <target>Last updated: December 9, 2026</target>
       </trans-unit>
       <trans-unit id="privacy.s1.title" datatype="html">
         <source>1. Qué información recopilamos</source>
@@ -2195,8 +2195,8 @@
         <target>7. Your rights</target>
       </trans-unit>
       <trans-unit id="privacy.s7.body" datatype="html">
-        <source>Puedes acceder, corregir o eliminar tu información personal en cualquier momento desde Configuración de cuenta (nombre, nombre de usuario, contraseña, país de residencia), o solicitando la eliminación completa de tu cuenta a través de los canales de contacto indicados en la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>Sobre Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
-        <target>You can access, correct, or delete your personal information at any time from Account settings (name, username, password, country of residence), or request full account deletion through the contact channels listed on the <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>About Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> page.</target>
+        <source>Puedes acceder, corregir o eliminar tu información personal en cualquier momento desde Configuración de cuenta (nombre, nombre de usuario, contraseña, país de residencia), o solicitando la eliminación completa de tu cuenta en la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Eliminación de datos<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
+        <target>You can access, correct, or delete your personal information at any time from Account settings (name, username, password, country of residence), or request full account deletion on the <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Data deletion<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> page.</target>
       </trans-unit>
       <trans-unit id="privacy.s8.title" datatype="html">
         <source>8. Menores de edad</source>
@@ -2219,8 +2219,8 @@
         <target>10. Contact</target>
       </trans-unit>
       <trans-unit id="privacy.s10.body" datatype="html">
-        <source>Si tienes preguntas sobre esta política de privacidad, puedes contactarnos a través de los canales indicados en la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>Sobre Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
-        <target>If you have questions about this privacy policy, you can reach us through the channels listed on the <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/about&quot;&gt;"/>About Tripilove<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> page.</target>
+        <source>Si tienes preguntas sobre esta política de privacidad o quieres que eliminemos tus datos, escríbenos desde la página <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Eliminación de datos<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
+        <target>If you have questions about this privacy policy or want us to delete your data, write to us from the <x id="START_LINK" ctype="x-a" equiv-text="&lt;a routerLink=&quot;/data-deletion&quot;&gt;"/>Data deletion<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> page.</target>
       </trans-unit>
 
       <!-- ── lodging.component ── -->
@@ -4330,6 +4330,110 @@
       <trans-unit id="referral.capNote" datatype="html">
         <source>🎉 Llegaste al máximo de este mes. Tus invitaciones siguen contando, y vuelves a sumar Tokens el <x id="INTERPOLATION" equiv-text="{{ resetDate() }}"/>.</source>
         <target>🎉 You've reached this month's limit. Your invitations still count, and you start earning Tokens again on <x id="INTERPOLATION" equiv-text="{{ resetDate() }}"/>.</target>
+      </trans-unit>
+      <trans-unit id="seo.dataDeletion.title" datatype="html">
+        <source>Eliminación de datos | Tripilove</source>
+        <target>Data deletion | Tripilove</target>
+      </trans-unit>
+      <trans-unit id="seo.dataDeletion.description" datatype="html">
+        <source>Cómo pedir que eliminemos tu cuenta de Tripilove o los datos de nuestra automatización de Instagram.</source>
+        <target>How to ask us to delete your Tripilove account or the data from our Instagram automation.</target>
+      </trans-unit>
+      <trans-unit id="landing.footerLinkDataDeletion" datatype="html">
+        <source>Eliminación de datos</source>
+        <target>Data deletion</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.eyebrow" datatype="html">
+        <source>Legal</source>
+        <target>Legal</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.title" datatype="html">
+        <source>Eliminación de datos</source>
+        <target>Data deletion</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.updated" datatype="html">
+        <source>Última actualización: 9 de diciembre de 2026</source>
+        <target>Last updated: December 9, 2026</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.s1.title" datatype="html">
+        <source>1. Qué eliminamos</source>
+        <target>1. What we delete</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.s1.body" datatype="html">
+        <source>Si nos pides eliminar tu cuenta, borramos tu cuenta y tu perfil, tus viajes, tus comentarios, tus favoritos y tu historial de Token.</source>
+        <target>If you ask us to delete your account, we delete your account and profile, your trips, your comments, your favourites and your Token history.</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.s2.title" datatype="html">
+        <source>2. Qué conservamos</source>
+        <target>2. What we keep</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.s2.body" datatype="html">
+        <source>Conservamos solo la información que debemos guardar por obligación legal (por ejemplo, registros de transacciones de pago).</source>
+        <target>We keep only the information we are required by law to retain (for example, payment transaction records).</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.s3.title" datatype="html">
+        <source>3. Datos de Instagram</source>
+        <target>3. Instagram data</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.s3.body" datatype="html">
+        <source>Si comentaste en nuestras publicaciones de Instagram o recibiste un mensaje automático nuestro, guardamos tu comentario, tu nombre de usuario de Instagram y el mensaje que te enviamos. También puedes pedirnos que los eliminemos desde esta página.</source>
+        <target>If you commented on our Instagram posts or received an automatic message from us, we keep your comment, your Instagram username and the message we sent you. You can also ask us to delete them from this page.</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.s4.title" datatype="html">
+        <source>4. Cómo funciona</source>
+        <target>4. How it works</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.s4.body" datatype="html">
+        <source>Te responderemos desde nuestro correo a la dirección de tu cuenta para confirmar la solicitud. Después de tu confirmación, eliminamos tus datos en un plazo máximo de 30 días.</source>
+        <target>We will reply from our email to your account's address to confirm the request. After your confirmation, we delete your data within 30 days at most.</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.title" datatype="html">
+        <source>Solicitar la eliminación</source>
+        <target>Request deletion</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.success" datatype="html">
+        <source>Recibimos tu solicitud. Te responderemos en un máximo de 30 días.</source>
+        <target>We received your request. We will reply within 30 days at most.</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.email" datatype="html">
+        <source>Correo electrónico</source>
+        <target>Email</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.username" datatype="html">
+        <source>Usuario de Tripilove (opcional)</source>
+        <target>Tripilove username (optional)</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.instagram" datatype="html">
+        <source>Usuario de Instagram (opcional)</source>
+        <target>Instagram username (optional)</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.scope" datatype="html">
+        <source>Qué quieres eliminar</source>
+        <target>What do you want to delete</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.scopeAccount" datatype="html">
+        <source>Toda mi cuenta</source>
+        <target>My whole account</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.scopeInstagram" datatype="html">
+        <source>Solo mis datos de Instagram</source>
+        <target>Only my Instagram data</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.comments" datatype="html">
+        <source>Comentarios (opcional)</source>
+        <target>Comments (optional)</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.sending" datatype="html">
+        <source>Enviando…</source>
+        <target>Sending…</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.submit" datatype="html">
+        <source>Enviar solicitud</source>
+        <target>Send request</target>
+      </trans-unit>
+      <trans-unit id="dataDeletion.form.error" datatype="html">
+        <source>No pudimos enviar tu solicitud. Inténtalo más tarde.</source>
+        <target>We couldn't send your request. Please try again later.</target>
       </trans-unit>
     </body>
   </file>

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
-import { aboutSeo, aiPlanningSeo, firstPlanSeo, guidesSeo, karmaHistorySeo, myTripsSeo, notFoundSeo, planSeo, privacySeo, preferencesSeo, publicProfileSeo, sharedPendingSeo, termsSeo, tooManyRequestsSeo } from './core/seo/seo-pages';
+import { aboutSeo, aiPlanningSeo, firstPlanSeo, guidesSeo, karmaHistorySeo, myTripsSeo, notFoundSeo, planSeo, privacySeo, dataDeletionSeo, preferencesSeo, publicProfileSeo, sharedPendingSeo, termsSeo, tooManyRequestsSeo } from './core/seo/seo-pages';
 import { cityGuideSlugGuard } from './features/city-guide/city-guide.guard';
 import { landingGuard } from './features/shell/landing.guard';
 
@@ -35,6 +35,11 @@ export const routes: Routes = [
     path: 'privacy',
     data: { seo: privacySeo },
     loadComponent: () => import('./features/legal/privacy.component').then(m => m.PrivacyComponent),
+  },
+  {
+    path: 'data-deletion',
+    data: { seo: dataDeletionSeo },
+    loadComponent: () => import('./features/legal/data-deletion.component').then(m => m.DataDeletionComponent),
   },
   {
     path: 'karma-history',
