@@ -5,7 +5,7 @@ export interface CityGuideEntry {
   slug: string;
   cityId: string;
   displayName: string;
-  wave: 1 | 2 | 3 | 4;
+  wave: 1 | 2 | 3 | 4 | 5;
   timeZone: string;        // IANA — used for the "diferencia horaria con Chile" fact
   reviewed: boolean;       // owner-approved copy; only reviewed guides can be indexed
   domestic?: true;         // Chilean city: no "desde Chile" framing, no facts box, no visa FAQ
@@ -1179,6 +1179,154 @@ export const CITY_GUIDES: CityGuideEntry[] = [
       {
         q: '¿Qué otras excursiones puedo hacer desde Punta Cana?',
         a: 'Las más populares son Isla Saona e Isla Catalina, en barco desde Bayahíbe o La Romana, y Altos de Chavón. Hacia el norte, en Miches, está el mirador de Montaña Redonda.',
+      },
+    ],
+  },
+  {
+    slug: 'san-juan-puerto-rico',
+    cityId: 'sanjuan_pr',
+    displayName: 'San Juan de Puerto Rico',
+    wave: 5,
+    timeZone: 'America/Puerto_Rico',
+    reviewed: true,
+    intro:
+      'San Juan, capital de Puerto Rico, conserva una ciudad amurallada de la época colonial española frente al Atlántico. En el Viejo San Juan están el Castillo San Felipe del Morro, el Castillo San Cristóbal, La Fortaleza y la Catedral de San Juan Bautista, unidos por calles adoquinadas y el Paseo de la Princesa. Al este, Playa del Condado e Isla Verde concentran la vida de playa.',
+    bestTime:
+      'De diciembre a abril es la temporada más seca. La temporada de huracanes del Atlántico va de junio a noviembre.',
+    gettingThere:
+      'Desde Santiago se vuela con escala, por ejemplo en Ciudad de Panamá. Puerto Rico aplica las reglas de entrada de Estados Unidos, así que la misma ESTA te sirve si haces la escala en ese país. Del aeropuerto internacional Luis Muñoz Marín al Viejo San Juan, Condado o Isla Verde se llega en taxi.',
+    tips: [
+      'En el Viejo San Juan las calles son empinadas y adoquinadas: usa calzado cómodo.',
+      'El Castillo San Felipe del Morro y el Castillo San Cristóbal están a aprox. 20 minutos a pie uno del otro, junto a la muralla.',
+      'En Puerto Rico se usa el dólar estadounidense.',
+      'En Playa del Condado e Isla Verde puede haber oleaje y corrientes: respeta las banderas de los salvavidas.',
+    ],
+    faq: [
+      {
+        q: '¿Cuántos días necesito para conocer San Juan de Puerto Rico?',
+        a: 'Con 3 días recorres el Viejo San Juan, sus fuertes y las playas de Condado e Isla Verde. Con 5 o más puedes sumar una excursión a El Yunque y otras zonas de la isla.',
+      },
+      {
+        q: '¿Necesito visa para viajar a San Juan de Puerto Rico desde Chile?',
+        a: 'Puerto Rico es territorio de Estados Unidos y aplica sus mismas reglas de entrada: los chilenos viajan sin visa, pero con una autorización ESTA aprobada antes del vuelo. Confirma los requisitos vigentes antes de viajar.',
+      },
+      {
+        q: '¿Se puede ir a El Yunque desde San Juan en un día?',
+        a: 'Sí: el Bosque Nacional El Yunque está a aprox. 1 hora por carretera al este de San Juan, así que alcanza como excursión de medio día o de día completo. Lo más práctico es ir en auto arrendado o con un tour.',
+      },
+      {
+        q: '¿Qué ver además del Viejo San Juan?',
+        a: 'Fuera de la ciudad amurallada están el Capitolio de Puerto Rico y, en Santurce, el Museo de Arte de Puerto Rico. Más al este, el Bosque estatal de Piñones tiene manglares y playas más tranquilas que las de Isla Verde.',
+      },
+    ],
+  },
+  {
+    slug: 'nassau',
+    cityId: 'nassau',
+    displayName: 'Nassau',
+    wave: 5,
+    timeZone: 'America/Nassau',
+    reviewed: true,
+    intro:
+      'Nassau, capital de Bahamas, está en la isla de Nueva Providencia y combina edificios coloniales con playas de agua turquesa. En el centro están Government House, la Escalera de la Reina, Fort Fincastle y la Plaza del Parlamento; al oeste, Fort Charlotte y Playa Cable, y cruzando el puente, Isla Paradise.',
+    bestTime:
+      'De diciembre a abril hay menos lluvia y humedad. La temporada de huracanes del Atlántico va de junio a noviembre.',
+    gettingThere:
+      'Desde Santiago se vuela con escala, por ejemplo en Ciudad de Panamá o en Miami. Una escala en Estados Unidos requiere ESTA o visa estadounidense, aunque no salgas del aeropuerto. Del aeropuerto internacional Lynden Pindling al centro o a Playa Cable se llega en taxi.',
+    tips: [
+      'En Bahamas circula el dólar bahameño, a la par con el dólar estadounidense, que también se acepta ampliamente.',
+      'Se maneja por la izquierda: tenlo en cuenta si arriendas auto y al cruzar la calle.',
+      'Isla Paradise se une al centro por puentes; su playa principal es Playa Cabbage.',
+      'Isla Rose e Isla Blue Lagoon se visitan en barco desde Nassau, con excursiones organizadas.',
+    ],
+    faq: [
+      {
+        q: '¿Cuántos días necesito para conocer Nassau?',
+        a: 'Con 3 o 4 días recorres el centro, los fuertes, Playa Cable e Isla Paradise. Con más tiempo puedes sumar una salida en barco a Isla Rose o Isla Blue Lagoon.',
+      },
+      {
+        q: '¿Necesito visa para viajar a Nassau desde Chile?',
+        a: 'Los chilenos pueden ingresar a Bahamas sin visa por estadías turísticas; confirma los requisitos vigentes antes de viajar.',
+      },
+      {
+        q: '¿Se puede visitar Exuma desde Nassau?',
+        a: 'Exuma es otra isla del archipiélago: se llega en avión o en barco de varias horas desde Nassau. Ir y volver en el día es una excursión de día completo con tour; para recorrerla con calma conviene dormir allá.',
+      },
+      {
+        q: '¿Qué playas hay en Nassau?',
+        a: 'En Nueva Providencia están Playa Cable, al oeste del centro, y Playa Junkanoo, junto al centro. En Isla Paradise está Playa Cabbage.',
+      },
+    ],
+  },
+  {
+    slug: 'oranjestad',
+    cityId: 'oranjestad',
+    displayName: 'Oranjestad',
+    wave: 5,
+    timeZone: 'America/Aruba',
+    reviewed: true,
+    intro:
+      'Oranjestad, capital de Aruba, tiene un centro de edificios coloniales de colores frente al Caribe. En la ciudad están el Fuerte Zoutman, el Museo Arqueológico Nacional y la Sinagoga Beth Israel; en la costa oeste quedan Playa de Eagle, Palm Beach y el Faro California, y hacia el interior, el Hooiberg y el Parque nacional de Arikok.',
+    bestTime:
+      'Aruba es seca y soleada casi todo el año; las lluvias, breves, se concentran entre octubre y diciembre. La isla está al sur de la zona habitual de huracanes del Atlántico, aunque entre junio y noviembre puede sentir los efectos de tormentas cercanas.',
+    gettingThere:
+      'Desde Santiago se vuela con escala, por ejemplo en Ciudad de Panamá. Del aeropuerto internacional Reina Beatrix al centro de Oranjestad o a los hoteles de Palm Beach se llega en taxi o bus.',
+    tips: [
+      'En Aruba circula el florín arubeño, pero el dólar estadounidense se acepta ampliamente.',
+      'Para la Piscina Natural (Conchi) y Boca Prins necesitas un vehículo 4×4 o un tour: los caminos de la costa norte son de tierra y piedra.',
+      'En la costa norte el mar suele ser bravo; para bañarte, elige playas de la costa oeste y sur, como Playa de Eagle, Palm Beach, Playa Arashi o Playa Bebe.',
+      'El sol es intenso todo el año, aunque la brisa constante lo disimule: usa protector y lleva agua.',
+    ],
+    faq: [
+      {
+        q: '¿Cuántos días necesito para conocer Oranjestad?',
+        a: 'Con 3 o 4 días recorres el centro de Oranjestad, las playas de la costa oeste y el Faro California. Con 5 o más puedes dedicar un día al Parque nacional de Arikok y sumar Playa Bebe, en el extremo sureste de la isla.',
+      },
+      {
+        q: '¿Necesito visa para viajar a Oranjestad desde Chile?',
+        a: 'Los chilenos pueden ingresar a Aruba sin visa por estadías turísticas. Antes del vuelo, cada pasajero debe completar en línea la tarjeta ED (de embarque y desembarque) en el sitio oficial de Aruba. Confirma los requisitos vigentes antes de viajar.',
+      },
+      {
+        q: '¿Cómo visitar el Parque nacional de Arikok?',
+        a: 'Arikok ocupa buena parte del este de la isla, a aprox. 20 minutos en auto desde Oranjestad. Calcula medio día o un día completo: en el parque están la Cueva Fontein, la Cueva Guadirikiri, Boca Prins y la Piscina Natural (Conchi), a la que se llega en 4×4 o en tour.',
+      },
+    ],
+  },
+  {
+    slug: 'bridgetown',
+    cityId: 'bridgetown',
+    displayName: 'Bridgetown',
+    wave: 5,
+    timeZone: 'America/Barbados',
+    reviewed: true,
+    intro:
+      'Bridgetown, capital de Barbados, se extiende junto a la Bahía de Carlisle, en la costa suroeste de la isla. Su centro histórico y la Guarnición son Patrimonio de la Humanidad: ahí están los Edificios del Parlamento, la Sinagoga Nidhe Israel, Charles Fort y el Hipódromo Garrison Savannah. A aprox. media hora en auto quedan Playa de Miami, en la costa sur, y la Cueva de Harrison, en el centro de la isla.',
+    bestTime:
+      'De diciembre a abril es la temporada seca. La temporada de huracanes del Atlántico va de junio a noviembre.',
+    gettingThere:
+      'Desde Santiago se vuela con escala, por ejemplo en Ciudad de Panamá. Del aeropuerto internacional Grantley Adams al centro de Bridgetown se llega en taxi o bus.',
+    tips: [
+      'Se maneja por la izquierda: tenlo en cuenta si arriendas auto y al cruzar la calle.',
+      'En las costas oeste y sur el mar es más calmo; en la costa este, como en Bathsheba, el oleaje es fuerte y no es apto para bañarse.',
+      'Desde las terminales de Bridgetown salen buses públicos hacia casi toda la isla.',
+      'En Barbados se usa el dólar de Barbados; el dólar estadounidense también se acepta ampliamente.',
+    ],
+    faq: [
+      {
+        q: '¿Cuántos días necesito para conocer Bridgetown?',
+        a: 'Con 3 días recorres el centro histórico, la Guarnición y las playas de las costas sur y oeste. Con una semana puedes sumar la Cueva de Harrison, la costa este en Bathsheba y el norte de la isla.',
+      },
+      {
+        q: '¿Necesito visa para viajar a Bridgetown desde Chile?',
+        a: 'Los chilenos pueden ingresar a Barbados sin visa por estadías turísticas; confirma los requisitos vigentes antes de viajar.',
+      },
+      {
+        q: '¿Se puede visitar Bathsheba desde Bridgetown?',
+        a: 'Sí, como excursión de medio día o de día completo: Bathsheba está en la costa este, a aprox. 45 minutos por carretera. En el mismo recorrido puedes sumar los Jardines de Hunte y, más al norte, la Abadía de San Nicolás y la Cueva Animal Flower.',
+      },
+      {
+        q: '¿Qué ver en el centro de Bridgetown?',
+        a: 'Los Edificios del Parlamento, la Plaza de los Héroes Nacionales y la Sinagoga Nidhe Israel. Al sur del centro está el Área histórica de la Guarnición, con el Hipódromo Garrison Savannah, la Casa de la Guardia Principal y Torre del Reloj y Charles Fort.',
       },
     ],
   },
