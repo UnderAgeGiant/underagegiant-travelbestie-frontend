@@ -21,6 +21,10 @@ describe('guideTitle / guideDescription', () => {
     expect(guideTitle('Río de Janeiro').length).toBeLessThanOrEqual(60);
   });
 
+  it('drops "de viaje" when even the short title is over 60 chars', () => {
+    expect(guideTitle('San Juan de Puerto Rico')).toBe('Qué hacer en San Juan de Puerto Rico: guía | Tripilove');
+  });
+
   it('keeps every manifest title ≤ 60 and description ≤ 155 chars', () => {
     for (const g of CITY_GUIDES) {
       expect(guideTitle(g.displayName, g.domestic).length).toBeLessThanOrEqual(60);

@@ -20,10 +20,11 @@ export function isGuideAttraction(a: { active: boolean; category?: string }): bo
 }
 
 export function guideTitle(displayName: string, domestic = false): string {
+  // Long names ("San Juan de Puerto Rico") fall back to the shortest form to stay ≤ 60 chars.
   const short = `Qué hacer en ${displayName}: guía de viaje | Tripilove`;
-  if (domestic) return short;
+  const shortest = `Qué hacer en ${displayName}: guía | Tripilove`;
   const full = `Qué hacer en ${displayName}: guía de viaje desde Chile | Tripilove`;
-  return full.length <= 60 ? full : short;
+  return [domestic ? null : full, short].find((t) => t && t.length <= 60) ?? shortest;
 }
 
 export function guideDescription(displayName: string, sightCount: number, domestic = false): string {
