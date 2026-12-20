@@ -4435,6 +4435,10 @@
         <source>No pudimos enviar tu solicitud. Inténtalo más tarde.</source>
         <target>We couldn't send your request. Please try again later.</target>
       </trans-unit>
+      <trans-unit id="user.deleted" datatype="html">
+        <source>Usuario eliminado</source>
+        <target>Deleted user</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
