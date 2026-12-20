@@ -4495,6 +4495,18 @@
         <source>Tu cuenta fue eliminada.</source>
         <target>Your account was deleted.</target>
       </trans-unit>
+      <trans-unit id="welcomeBack.title" datatype="html">
+        <source>¡Bienvenido de vuelta!</source>
+        <target>Welcome back!</target>
+      </trans-unit>
+      <trans-unit id="welcomeBack.body" datatype="html">
+        <source>Qué bueno verte otra vez. Como ya tuviste una cuenta, esta vez no recibes los Token de bienvenida.</source>
+        <target>Good to see you again. Since you had an account before, you don't get the welcome Token this time.</target>
+      </trans-unit>
+      <trans-unit id="welcomeBack.start" datatype="html">
+        <source>Empezar</source>
+        <target>Get started</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

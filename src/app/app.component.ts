@@ -8,14 +8,16 @@ import { ToastService } from './core/ui/toast.service';
 import { ReferralService } from './core/referral/referral.service';
 import { AuthService } from './core/auth/auth.service';
 import { ReferralWelcomeComponent } from './features/referral-welcome/referral-welcome.component';
+import { WelcomeBackModalComponent } from './shared/welcome-back-modal/welcome-back-modal.component';
 
 @Component({
     selector: 'app-root',
-    imports: [RouterOutlet, TrophyCelebrationComponent, TripCardDialogComponent, ToastComponent, ReferralWelcomeComponent],
+    imports: [RouterOutlet, TrophyCelebrationComponent, TripCardDialogComponent, ToastComponent, ReferralWelcomeComponent, WelcomeBackModalComponent],
     // The card dialog (city catalog, renderer) loads on its first open, not in the main bundle.
     // The global toast lives here so service messages (plan export, unpublish) show on every route.
+    // F90: the welcome-back modal shows once after a deleted account's email registers again.
     // F85: the referral welcome popup loads only when a visitor arrives on an invite link.
-    template: `<router-outlet /><tb-trophy-celebration />@defer (when tripCard.request()) { <tb-trip-card-dialog /> }@if (toastService.message()) { <app-toast [message]="toastService.message()!" (done)="toastService.clear()" /> }@defer (when referral.welcomeCode()) { @if (referral.welcomeCode(); as code) { <tb-referral-welcome [code]="code" /> } }`,
+    template: `<router-outlet /><tb-trophy-celebration /><tb-welcome-back-modal />@defer (when tripCard.request()) { <tb-trip-card-dialog /> }@if (toastService.message()) { <app-toast [message]="toastService.message()!" (done)="toastService.clear()" /> }@defer (when referral.welcomeCode()) { @if (referral.welcomeCode(); as code) { <tb-referral-welcome [code]="code" /> } }`,
 })
 export class AppComponent {
     readonly tripCard = inject(TripCardService);
