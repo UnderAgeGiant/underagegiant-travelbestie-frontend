@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { DeleteAccountComponent } from './delete-account.component';
 import { AuthService } from '../../../core/auth/auth.service';
 import { NavFacadeService } from '../../nav/nav-facade.service';
@@ -65,6 +65,14 @@ describe('DeleteAccountComponent', () => {
     t.click('[data-testid="delete-account-resend"]');
     expect(requestDeleteOtp).toHaveBeenLastCalledWith('pw');
     expect(t.nav.doLogout).not.toHaveBeenCalled();
+  });
+
+  it('the header toggle is disabled while a request is in flight (review: collapse mid-request reopened step 2 with no password)', () => {
+    const t = setup({ requestDeleteOtp: jest.fn().mockReturnValue(new Subject()), deleteAccount: jest.fn() });
+    t.click('[data-testid="delete-account-toggle"]');
+    t.type('[data-testid="delete-account-password"]', 'pw');
+    t.click('[data-testid="delete-account-continue"]');
+    expect((t.q('[data-testid="delete-account-toggle"]') as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('Cancelar collapses the row and clears the password', () => {

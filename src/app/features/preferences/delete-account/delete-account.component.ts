@@ -9,7 +9,7 @@ import { ToastService } from '../../../core/ui/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button class="pref-accordion-hd" type="button" data-testid="delete-account-toggle"
-            [attr.aria-expanded]="step() !== 'closed'" (click)="toggle()">
+            [attr.aria-expanded]="step() !== 'closed'" [disabled]="requestLoading() || deleteLoading()" (click)="toggle()">
       <span style="font-size:17px" aria-hidden="true">🗑️</span>
       <div style="flex:1;text-align:left">
         <div class="pref-accordion-title delete-account-title" i18n="@@account.delete.title">Eliminar cuenta</div>
