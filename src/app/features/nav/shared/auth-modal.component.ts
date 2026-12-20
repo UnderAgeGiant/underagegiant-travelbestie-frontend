@@ -806,7 +806,9 @@ export class AuthModalComponent {
           this.otpCode.set('');
           this.otpStep.set(false);
           this.authModal.executePostLogin();
-          this.registerSuccessOpen.set(true);
+          // F90: a returning user sees only <tb-welcome-back-modal> (AuthService.returningUserWelcome).
+          if (res.returningUser) this.firstPlan.afterLogin();
+          else this.registerSuccessOpen.set(true);
         },
         error: (err: unknown) => {
           this.registerLoading.set(false);
