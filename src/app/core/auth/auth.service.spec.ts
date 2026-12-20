@@ -208,3 +208,65 @@ describe('AuthService — Turnstile token (F88)', () => {
     expect(got).toEqual([code, code]);
   });
 });
+
+describe('AuthService — account deletion (F90)', () => {
+  let service: AuthService;
+  let http: HttpTestingController;
+  let encrypt: jest.SpyInstance;
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({ providers: [AuthService, provideHttpClient(withXhr()), provideHttpClientTesting()] });
+    service = TestBed.inject(AuthService);
+    http = TestBed.inject(HttpTestingController);
+    encrypt = jest.spyOn(service as any, 'encryptPayload').mockReturnValue(of({ encryptedPayload: 'fake' }));
+  });
+  afterEach(() => http.verify());
+
+  it('requestDeleteOtp posts the encrypted password to /auth/request-delete-otp', () => {
+    let msg = '';
+    service.requestDeleteOtp('pw').subscribe(r => (msg = r.message));
+    expect(encrypt).toHaveBeenCalledWith({ currentPassword: 'pw' });
+    const req = http.expectOne(r => r.url.endsWith('/auth/request-delete-otp'));
+    expect(req.request.body).toEqual({ encryptedPayload: 'fake' });
+    req.flush({ message: 'Te enviamos un código' });
+    expect(msg).toBe('Te enviamos un código');
+  });
+
+  it('deleteAccount posts password + otp with credentials and clears the session on 204', () => {
+    service.setTokens('t', { name: 'Ana', email: 'ana@mail.com' });
+    service.deleteAccount('pw', '123456').subscribe();
+    expect(encrypt).toHaveBeenCalledWith({ currentPassword: 'pw', otp: '123456' });
+    const req = http.expectOne(r => r.url.endsWith('/auth/delete-account'));
+    expect(req.request.body).toEqual({ encryptedPayload: 'fake' });
+    expect(req.request.withCredentials).toBe(true);
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    expect(service.token()).toBeNull();
+    expect(localStorage.getItem('tb_session_user')).toBeNull();
+  });
+
+  it('deleteAccount errors carry the server copy and keep the session', () => {
+    service.setTokens('t', { name: 'Ana', email: 'ana@mail.com' });
+    let err: { message: string } | undefined;
+    service.deleteAccount('pw', '000000').subscribe({ error: e => (err = e) });
+    http.expectOne(r => r.url.endsWith('/auth/delete-account'))
+      .flush({ error: 'Código incorrecto. Se ha enviado un nuevo código a tu correo.' }, { status: 400, statusText: 'Bad Request' });
+    expect(err?.message).toBe('Código incorrecto. Se ha enviado un nuevo código a tu correo.');
+    expect(service.token()).toBe('t');
+  });
+
+  it('a register response with returningUser: true raises returningUserWelcome until dismissed', () => {
+    service.register('Ana', 'ana@mail.com', 'pw', '123456').subscribe();
+    http.expectOne(r => r.url.endsWith('/auth/register')).flush({ token: 't', user: { name: 'Ana', email: 'ana@mail.com' }, returningUser: true });
+    expect(service.returningUserWelcome()).toBe(true);
+    service.dismissReturningUserWelcome();
+    expect(service.returningUserWelcome()).toBe(false);
+  });
+
+  it('a register response without returningUser leaves returningUserWelcome false', () => {
+    service.register('Ana', 'ana@mail.com', 'pw', '123456').subscribe();
+    http.expectOne(r => r.url.endsWith('/auth/register')).flush({ token: 't', user: { name: 'Ana', email: 'ana@mail.com' } });
+    expect(service.returningUserWelcome()).toBe(false);
+  });
+});

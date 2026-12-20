@@ -4439,6 +4439,10 @@
         <source>Usuario eliminado</source>
         <target>Deleted user</target>
       </trans-unit>
+      <trans-unit id="account.delete.genericError" datatype="html">
+        <source>No pudimos completar la solicitud. Inténtalo de nuevo.</source>
+        <target>We couldn't complete the request. Please try again.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
