@@ -166,16 +166,14 @@ export class AuthService {
 
   /** F90 §1.11. On 204 the session is gone server-side; clear it here (callers run the rest of the logout cleanup). */
   deleteAccount(currentPassword: string, otp: string): Observable<void> {
-    const done = () => this.clearTokens();
     if (environment.useMocks) {
       if (otp !== '123456') return throwError(() => this.serverError(null, 'Código incorrecto. Se ha enviado un nuevo código a tu correo.'));
-      done();
+      this.clearTokens();
       return of(undefined);
     }
     return from(this.encryptPayload({ currentPassword, otp })).pipe(
       switchMap(body => this.http.post<void>(`${environment.apiUrl}/auth/delete-account`, body, { withCredentials: true })),
-      map(() => undefined),
-      tap(done),
+      map(() => this.clearTokens()),
       catchError((err: unknown) => throwError(() => this.serverError(err))),
     );
   }
