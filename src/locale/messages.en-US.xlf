@@ -4472,8 +4472,8 @@
         <target>Continue</target>
       </trans-unit>
       <trans-unit id="account.delete.codeSentTo" datatype="html">
-        <source>Te enviamos un código a</source>
-        <target>We sent a code to</target>
+        <source>Te enviamos un código a <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ email() }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>.</source>
+        <target>We sent a code to <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ email() }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>.</target>
       </trans-unit>
       <trans-unit id="account.delete.resent" datatype="html">
         <source>Te enviamos un código nuevo.</source>

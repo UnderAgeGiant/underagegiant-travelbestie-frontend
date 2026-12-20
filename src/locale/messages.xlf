@@ -4616,7 +4616,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/preferences/delete-account/delete-account.component.ts</context>
-          <context context-type="linenumber">52,53</context>
+          <context context-type="linenumber">50,51</context>
         </context-group>
       </trans-unit>
       <trans-unit id="nav.otpPlaceholder" datatype="html">
@@ -4631,7 +4631,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/preferences/delete-account/delete-account.component.ts</context>
-          <context context-type="linenumber">56</context>
+          <context context-type="linenumber">54</context>
         </context-group>
       </trans-unit>
       <trans-unit id="nav.otpBack" datatype="html">
@@ -5134,45 +5134,45 @@
         </context-group>
       </trans-unit>
       <trans-unit id="account.delete.codeSentTo" datatype="html">
-        <source>Te enviamos un código a</source>
+        <source>Te enviamos un código a <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ email() }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/preferences/delete-account/delete-account.component.ts</context>
-          <context context-type="linenumber">49</context>
+          <context context-type="linenumber">48,49</context>
         </context-group>
       </trans-unit>
       <trans-unit id="account.delete.resent" datatype="html">
         <source>Te enviamos un código nuevo.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/preferences/delete-account/delete-account.component.ts</context>
-          <context context-type="linenumber">58,60</context>
+          <context context-type="linenumber">56,58</context>
         </context-group>
       </trans-unit>
       <trans-unit id="account.delete.confirm" datatype="html">
         <source>Eliminar mi cuenta</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/preferences/delete-account/delete-account.component.ts</context>
-          <context context-type="linenumber">64,66</context>
+          <context context-type="linenumber">62,64</context>
         </context-group>
       </trans-unit>
       <trans-unit id="account.delete.resend" datatype="html">
         <source>Reenviar código</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/preferences/delete-account/delete-account.component.ts</context>
-          <context context-type="linenumber">67,68</context>
+          <context context-type="linenumber">65,66</context>
         </context-group>
       </trans-unit>
       <trans-unit id="account.delete.cancel" datatype="html">
         <source>Cancelar</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/preferences/delete-account/delete-account.component.ts</context>
-          <context context-type="linenumber">69,71</context>
+          <context context-type="linenumber">67,69</context>
         </context-group>
       </trans-unit>
       <trans-unit id="account.delete.done" datatype="html">
         <source>Tu cuenta fue eliminada.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/preferences/delete-account/delete-account.component.ts</context>
-          <context context-type="linenumber">134</context>
+          <context context-type="linenumber">132</context>
         </context-group>
       </trans-unit>
       <trans-unit id="profile.followingTitle" datatype="html">

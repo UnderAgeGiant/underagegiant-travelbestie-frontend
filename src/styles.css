@@ -1171,7 +1171,8 @@ app-nav { display: block; }
 .delete-account-title { color: oklch(45% 0.18 25); }
 .delete-account-lead { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: oklch(45% 0.18 25); }
 .delete-account-note { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: var(--t2); }
-.delete-account-note strong { color: var(--t1); font-weight: 600; }
+.delete-account-note strong { margin-right: .25em; color: var(--t1); font-weight: 600; }
+.delete-account-sent strong { margin-right: 0; }
 .delete-account .form-group { margin-top: 14px; }
 .delete-account-otp { letter-spacing: .3em; font-variant-numeric: tabular-nums; }
 .delete-account-error { margin-top: 6px; font-size: 12px; font-weight: 600; color: oklch(45% 0.18 25); }

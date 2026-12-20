@@ -45,9 +45,7 @@ import { ToastService } from '../../../core/ui/toast.service';
 
     @if (step() === 'code') {
       <div class="pref-accordion-bd delete-account">
-        <p class="delete-account-note">
-          <ng-container i18n="@@account.delete.codeSentTo">Te enviamos un código a</ng-container> <strong>{{ email() }}</strong>.
-        </p>
+        <p class="delete-account-note delete-account-sent" i18n="@@account.delete.codeSentTo">Te enviamos un código a <strong>{{ email() }}</strong>.</p>
         <div class="form-group">
           <label class="form-label" for="delete-account-otp" i18n="@@nav.otpLabel">Código de verificación</label>
           <input class="form-input delete-account-otp" id="delete-account-otp" data-testid="delete-account-otp"
