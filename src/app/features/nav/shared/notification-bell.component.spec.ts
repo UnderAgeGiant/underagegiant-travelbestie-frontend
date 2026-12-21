@@ -119,6 +119,14 @@ describe('NotificationBellComponent — push switch (F28)', () => {
     expect(sw(f)!.getAttribute('aria-checked')).toBe('true');
   });
 
+  it.each([['denied', true], ['default', false]])('enable() → %s: blocked hint shown = %s (review F-2)', async (result, hint) => {
+    push.enable.mockResolvedValueOnce(result);
+    const f = render();
+    await f.componentInstance.togglePush();
+    f.detectChanges();
+    expect(!!f.nativeElement.querySelector('.notif-push-hint')).toBe(hint);
+  });
+
   it('on → tap disables', () => {
     enabled.set(true);
     const f = render();

@@ -80,15 +80,32 @@ describe('PushService (web)', () => {
     expect(requestPermission).not.toHaveBeenCalled();
   });
 
-  it('disable(): sends DELETE with the stored token synchronously and clears it', () => {
+  it('disable(): sends DELETE with the stored token synchronously and clears it on success', async () => {
     localStorage.setItem('tb_push_token', 'fcm-token-1');
-    void svc.disable();
+    const done = svc.disable();
     const req = httpMock.expectOne(url);   // issued before disable() returns: logout clears the JWT right after
     expect(req.request.method).toBe('DELETE');
     expect(req.request.body).toEqual({ token: 'fcm-token-1' });
     req.flush(null, { status: 204, statusText: 'No Content' });
+    await done;
     expect(localStorage.getItem('tb_push_token')).toBeNull();
     expect(svc.enabled()).toBe(false);
+  });
+
+  it('disable(): a failed DELETE keeps the token, so the next login moves it (review F-1)', async () => {
+    localStorage.setItem('tb_push_token', 'fcm-token-1');
+    fresh();
+    const done = svc.disable();
+    httpMock.expectOne(url).flush({ error: 'x' }, { status: 500, statusText: 'Server Error' });
+    await done;
+    expect(localStorage.getItem('tb_push_token')).toBe('fcm-token-1');
+    expect(svc.enabled()).toBe(true);
+  });
+
+  it('enable(): a dismissed prompt returns default, not denied (review F-2)', async () => {
+    requestPermission.mockResolvedValue('default');
+    expect(await svc.enable()).toBe('default');
+    httpMock.expectNone(url);
   });
 
   it('disable(): nothing stored → no request', async () => {

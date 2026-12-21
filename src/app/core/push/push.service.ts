@@ -32,10 +32,11 @@ export class PushService {
     });
   }
 
-  /** Call from a user tap only: it may show the browser's permission prompt. */
-  async enable(): Promise<'granted' | 'denied' | 'unsupported'> {
+  /** Call from a user tap only: it may show the browser's permission prompt. 'default' = the prompt was dismissed. */
+  async enable(): Promise<NotificationPermission | 'unsupported'> {
     if (!this.supported()) return 'unsupported';
-    if (await Notification.requestPermission() !== 'granted') return 'denied';
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') return permission;
     await this.register();
     return 'granted';
   }
@@ -47,12 +48,14 @@ export class PushService {
     await this.register().catch(() => undefined);
   }
 
-  /** The DELETE is issued synchronously, so `AuthService.logout()` can clear the JWT right after calling this. */
+  /**
+   * The DELETE is issued synchronously, so `AuthService.logout()` can clear the JWT right after calling this.
+   * The token is forgotten only once the DELETE succeeds: if it fails, the next login's `resync()` moves it.
+   */
   disable(): Promise<void> {
     const token = localStorage.getItem(TOKEN_KEY);
-    this.forget();
-    if (!token) return Promise.resolve();
-    return firstValueFrom(this.api.removePushDevice(token)).catch(() => undefined);
+    if (!token) { this.forget(); return Promise.resolve(); }
+    return firstValueFrom(this.api.removePushDevice(token)).then(() => this.forget(), () => undefined);
   }
 
   private async register(): Promise<void> {
