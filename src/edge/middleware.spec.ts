@@ -94,3 +94,38 @@ describe('public/llms.txt (F87)', () => {
     expect((txt.match(/\]\(https:\/\/tripilove\.com\//g) ?? []).length).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('middleware — app-link verification files (F28)', () => {
+  const saved = { apple: process.env['APPLE_APP_ID'], android: process.env['ANDROID_SHA256_CERT'] };
+  const restore = (k: string, v: string | undefined) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; };
+  afterEach(() => { restore('APPLE_APP_ID', saved.apple); restore('ANDROID_SHA256_CERT', saved.android); });
+
+  it('apple-app-site-association: JSON for /shared/* and ?ref= links', async () => {
+    process.env['APPLE_APP_ID'] = 'ABCDE12345.com.tripilove.app';
+    const res = await middleware(req('/.well-known/apple-app-site-association', HUMAN));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/json');
+    expect(await res.json()).toEqual({ applinks: { details: [{ appIDs: ['ABCDE12345.com.tripilove.app'], components: [{ '/': '/shared/*' }, { '?': { ref: '*' } }] }] } });
+  });
+
+  it('assetlinks.json: the Play signing certificate for com.tripilove.app', async () => {
+    process.env['ANDROID_SHA256_CERT'] = 'AA:BB:CC';
+    const res = await middleware(req('/.well-known/assetlinks.json', HUMAN));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/json');
+    expect(await res.json()).toEqual([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.tripilove.app', sha256_cert_fingerprints: ['AA:BB:CC'] } }]);
+  });
+
+  it.each(['/.well-known/apple-app-site-association', '/.well-known/assetlinks.json'])('%s with its env unset is a 404', async path => {
+    delete process.env['APPLE_APP_ID'];
+    delete process.env['ANDROID_SHA256_CERT'];
+    const res = await middleware(req(path, HUMAN));
+    expect(res.status).toBe(404);
+  });
+
+  it('any other /.well-known path is still a 404 with both envs set', async () => {
+    process.env['APPLE_APP_ID'] = 'X.com.tripilove.app';
+    process.env['ANDROID_SHA256_CERT'] = 'AA';
+    expect((await middleware(req('/.well-known/other', HUMAN))).status).toBe(404);
+  });
+});

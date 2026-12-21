@@ -38,11 +38,33 @@ export const config = {
 
 const NO_STORE = 'private, no-store';
 
+/** F28: links that open the app are /shared/* and any URL with ?ref= (never /ciudad/*). Unset env → null → 404. */
+function appLinkFile(pathname: string): unknown {
+  const appleAppId = process.env['APPLE_APP_ID'];
+  const androidCert = process.env['ANDROID_SHA256_CERT'];
+  if (pathname === '/.well-known/apple-app-site-association' && appleAppId) {
+    return { applinks: { details: [{ appIDs: [appleAppId], components: [{ '/': '/shared/*' }, { '?': { ref: '*' } }] }] } };
+  }
+  if (pathname === '/.well-known/assetlinks.json' && androidCert) {
+    return [{
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: { namespace: 'android_app', package_name: 'com.tripilove.app', sha256_cert_fingerprints: [androidCert] },
+    }];
+  }
+  return null;
+}
+
 export default async function middleware(request: Request): Promise<Response> {
   const url = new URL(request.url);
 
-  // 0. /.well-known/* (agent/ARD probes): a plain 404, not the SPA shell (which parses as malformed JSON).
-  if (url.pathname.startsWith('/.well-known/')) return new Response('Not found', { status: 404 });
+  // 0. /.well-known/*: the two app-link verification files (F28, built from env so no dotfile asset is needed),
+  //    anything else a plain 404, not the SPA shell (which parses as malformed JSON).
+  if (url.pathname.startsWith('/.well-known/')) {
+    const body = appLinkFile(url.pathname);
+    return body
+      ? new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' } })
+      : new Response('Not found', { status: 404 });
+  }
 
   // 1. Legacy `/?share=<id>` links → the real /shared/<id> URL (permanent).
   if (url.pathname === '/') {
