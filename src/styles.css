@@ -3041,6 +3041,8 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   font-size: 11.5px; color: var(--t2); cursor: pointer; text-decoration: underline;
   white-space: nowrap;
 }
+.notif-push-row { padding: 10px 20px; border-bottom: 1px solid var(--border); }
+.notif-push-hint { margin-top: 4px; font-size: 11px; color: var(--t3); }
 .notif-list { max-height: 380px; overflow-y: auto; padding: 8px; }
 .notif-empty { padding: 28px 0; text-align: center; font-size: 13px; color: var(--t3); }
 .notif-item {

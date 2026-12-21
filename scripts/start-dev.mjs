@@ -31,6 +31,11 @@ if (env.BACKEND_API_URL)                  patched = patched.replace(/apiUrl:\s*'
 if (env.BACKEND_USE_MOCKS)                patched = patched.replace(/useMocks:\s*(true|false)/,     `useMocks: ${env.BACKEND_USE_MOCKS === 'true'}`);
 if (env.BACKEND_RSA_PUBLIC_KEY != null)   patched = patched.replace(/rsaPublicKey:\s*'[^']*'/,      `rsaPublicKey: '${env.BACKEND_RSA_PUBLIC_KEY}'`);
 if (env.TURNSTILE_SITE_KEY)               patched = patched.replace(/turnstileSiteKey:\s*'[^']*'/, `turnstileSiteKey: '${env.TURNSTILE_SITE_KEY}'`);
+if (env.FIREBASE_API_KEY) patched = patched.replace(/\bapiKey:\s*'[^']*'/, `apiKey: '${env.FIREBASE_API_KEY}'`);
+if (env.FIREBASE_PROJECT_ID) patched = patched.replace(/\bprojectId:\s*'[^']*'/, `projectId: '${env.FIREBASE_PROJECT_ID}'`);
+if (env.FIREBASE_APP_ID) patched = patched.replace(/\bappId:\s*'[^']*'/, `appId: '${env.FIREBASE_APP_ID}'`);
+if (env.FIREBASE_MESSAGING_SENDER_ID) patched = patched.replace(/\bmessagingSenderId:\s*'[^']*'/, `messagingSenderId: '${env.FIREBASE_MESSAGING_SENDER_ID}'`);
+if (env.FIREBASE_VAPID_KEY) patched = patched.replace(/\bfirebaseVapidKey:\s*'[^']*'/, `firebaseVapidKey: '${env.FIREBASE_VAPID_KEY}'`);
 if (env.AUTOSAVE_INTERVAL_MS) {
   const autoSaveIntervalMs = Number(env.AUTOSAVE_INTERVAL_MS);
   if (Number.isFinite(autoSaveIntervalMs)) {

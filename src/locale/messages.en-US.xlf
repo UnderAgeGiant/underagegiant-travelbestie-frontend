@@ -116,6 +116,14 @@
         <source>Silenciar todas</source>
         <target>Mute all</target>
       </trans-unit>
+      <trans-unit id="notif.pushSwitch" datatype="html">
+        <source>Recibir avisos en este dispositivo</source>
+        <target>Get alerts on this device</target>
+      </trans-unit>
+      <trans-unit id="notif.pushDenied" datatype="html">
+        <source>Tu navegador bloqueó los avisos. Permítelos en la configuración del sitio.</source>
+        <target>Your browser blocked alerts. Allow them in the site settings.</target>
+      </trans-unit>
       <trans-unit id="notif.unmute" datatype="html">
         <source>Silenciadas — reactivar</source>
         <target>Muted — turn back on</target>

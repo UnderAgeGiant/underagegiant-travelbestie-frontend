@@ -7,4 +7,6 @@ export const environment = {
   turnstileSiteKey: '1x00000000000000000000AA',
   paypalClientId: '',  // empty in dev — PayPal button is skipped in mock mode
   siteUrl: 'http://localhost:4200',
+  firebase: { apiKey: '', projectId: '', appId: '', messagingSenderId: '' },  // F28 web push: empty = the bell switch is hidden
+  firebaseVapidKey: '',
 };
