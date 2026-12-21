@@ -24,7 +24,6 @@ export class NotificationService {
   readonly muted         = this._muted.asReadonly();
   readonly shaking       = this._shaking.asReadonly();
 
-  private loggedIn = false;
   private shakeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -32,16 +31,15 @@ export class NotificationService {
     effect(() => {
       const loggedIn = this.auth.isLoggedIn();
       untracked(() => {
-        this.loggedIn = loggedIn;
         if (!loggedIn) { this.clear(); return; }
         this.refreshStatus();
         void this.push.resync();
       });
     }, { allowSignalWrites: true });
 
-    const onVisibility = () => { if (!document.hidden && this.loggedIn) this.refreshStatus(); };
+    const onVisibility = () => { if (!document.hidden && this.auth.isLoggedIn()) this.refreshStatus(); };
     document.addEventListener('visibilitychange', onVisibility);
-    const sub = this.push.received$.subscribe(() => { if (this.loggedIn) this.refreshStatus(); });
+    const sub = this.push.received$.subscribe(() => { if (this.auth.isLoggedIn()) this.refreshStatus(); });
     inject(DestroyRef).onDestroy(() => {
       document.removeEventListener('visibilitychange', onVisibility);
       sub.unsubscribe();
