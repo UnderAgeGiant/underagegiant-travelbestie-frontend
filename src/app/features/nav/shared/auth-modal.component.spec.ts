@@ -187,6 +187,7 @@ describe('AuthModalComponent — OTP input digit filtering', () => {
 
   it('strips a rejected non-digit character from the DOM value, not just the model — register OTP step', () => {
     fixture.componentInstance.loginMode.set('register');
+    fixture.componentInstance.loginMode.set('register');
     fixture.componentInstance.otpStep.set(true);
     fixture.detectChanges();
 
@@ -200,6 +201,7 @@ describe('AuthModalComponent — OTP input digit filtering', () => {
   });
 
   it('strips non-digit characters from typed input and keeps at most 6 digits — register OTP step', () => {
+    fixture.componentInstance.loginMode.set('register');
     fixture.componentInstance.loginMode.set('register');
     fixture.componentInstance.otpStep.set(true);
     fixture.detectChanges();
@@ -592,5 +594,37 @@ describe('AuthModalComponent — Turnstile loads on demand (F87)', () => {
     authModal.openLogin(); fixture.detectChanges();
     expect(scripts()).toHaveLength(1);   // the failed tag was dropped; reopening appended a new one
     expect(el.querySelector('.auth-turnstile-error')).toBeNull();
+  });
+});
+
+describe('AuthModalComponent — returning user (F90)', () => {
+  function registerWith(returningUser: boolean | undefined) {
+    (window as any).turnstile = { render: () => 'widget-1', remove: () => {}, reset: () => {} };
+    TestBed.configureTestingModule({
+      imports: [AuthModalComponent],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([])],
+    });
+    const auth = TestBed.inject(AuthService);
+    jest.spyOn(auth, 'register').mockReturnValue(of({ token: 't', user: { name: 'Ana', email: 'a@b.c' } as any, returningUser }));
+    const afterLogin = jest.spyOn(TestBed.inject(FirstPlanService), 'afterLogin').mockImplementation(() => {});
+    const fixture = TestBed.createComponent(AuthModalComponent);
+    TestBed.inject(AuthModalService).openRegister();
+    fixture.componentInstance.loginMode.set('register');
+    fixture.componentInstance.otpStep.set(true);
+    fixture.componentInstance.doAuth();
+    delete (window as any).turnstile;
+    return { c: fixture.componentInstance, afterLogin };
+  }
+
+  it('a returning user skips the "cuenta creada" dialog (the welcome-back modal replaces it) and runs afterLogin at once', () => {
+    const { c, afterLogin } = registerWith(true);
+    expect(c.registerSuccessOpen()).toBe(false);
+    expect(afterLogin).toHaveBeenCalled();
+  });
+
+  it('a new user still gets the "cuenta creada" dialog; afterLogin waits for it', () => {
+    const { c, afterLogin } = registerWith(undefined);
+    expect(c.registerSuccessOpen()).toBe(true);
+    expect(afterLogin).not.toHaveBeenCalled();
   });
 });

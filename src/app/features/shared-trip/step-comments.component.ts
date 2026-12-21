@@ -91,7 +91,8 @@ export class StepCommentsComponent implements OnInit {
     }
   }
 
-  initials(name: string): string {
+  initials(name: string | null): string {
+    if (!name) return '?';
     return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
   }
 

@@ -1167,6 +1167,35 @@ app-nav { display: block; }
   animation: fadeIn .15s ease;
 }
 .pref-accordion-sep { height: 1px; background: var(--border); }
+/* F90 "Eliminar cuenta" row: the danger red of the floating menu's "Eliminar" (DESIGN.md § Floating menu). */
+.delete-account-title { color: oklch(45% 0.18 25); }
+.delete-account-lead { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: oklch(45% 0.18 25); }
+.delete-account-note { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: var(--t2); }
+.delete-account-note strong { margin-right: .25em; color: var(--t1); font-weight: 600; }
+.delete-account-sent strong { margin-right: 0; }
+.delete-account .form-group { margin-top: 14px; }
+.delete-account-otp { letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.delete-account-error { margin-top: 6px; font-size: 12px; font-weight: 600; color: oklch(45% 0.18 25); }
+.delete-account-hint { margin-top: 6px; font-size: 12px; color: var(--t3); }
+.delete-account-btn {
+  background: oklch(45% 0.18 25); color: #fff;
+  transition: transform .12s, filter .12s, opacity .12s;
+}
+.delete-account-btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+.delete-account-btn:disabled { opacity: .5; cursor: not-allowed; }
+.delete-account-btn:focus-visible, .delete-account-link:focus-visible { outline: 2px solid var(--lav-d); outline-offset: 2px; }
+.delete-account-actions { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; margin-top: 4px; }
+.delete-account-link {
+  background: none; border: none; padding: 6px 2px; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: var(--lav-d);
+}
+.delete-account-link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 2px; }
+.delete-account-link:disabled { opacity: .5; cursor: default; }
+@media (max-width: 768px) {
+  .delete-account-actions .delete-account-btn { width: 100%; justify-content: center; }
+  .delete-account-link { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .delete-account-btn { transition: none; } .delete-account-btn:hover:not(:disabled) { transform: none; } }
 
 .btn-spinner {
   display: inline-block;

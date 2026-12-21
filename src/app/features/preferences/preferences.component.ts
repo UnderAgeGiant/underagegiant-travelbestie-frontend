@@ -19,10 +19,11 @@ import { UsernameEditComponent } from './username-edit/username-edit.component';
 import { computePasswordStrength, passwordStrengthColor, isPasswordStrengthBarActive } from '../../core/utils/password-strength.util';
 import { GameAssetsService } from '../../core/game/game-assets.service';
 import { ReferralCardComponent } from './referral-card/referral-card.component';
+import { DeleteAccountComponent } from './delete-account/delete-account.component';
 
 @Component({
     selector: 'app-preferences',
-    imports: [FlagIconComponent, CountryComboboxComponent, PlaceComboboxComponent, CompanionBoostCardComponent, TrophyShelfComponent, FollowingFeedComponent, AutosaveReminderBannerComponent, NavShellComponent, UsernameEditComponent, MielRunnerComponent, ReferralCardComponent],
+    imports: [FlagIconComponent, CountryComboboxComponent, PlaceComboboxComponent, CompanionBoostCardComponent, TrophyShelfComponent, FollowingFeedComponent, AutosaveReminderBannerComponent, NavShellComponent, UsernameEditComponent, MielRunnerComponent, ReferralCardComponent, DeleteAccountComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="profile-page">
@@ -316,6 +317,11 @@ import { ReferralCardComponent } from './referral-card/referral-card.component';
                 </button>
               </div>
             }
+
+            <div class="pref-accordion-sep"></div>
+
+            <!-- F90: self-service account deletion -->
+            <tb-delete-account />
 
           </div>
         </section>

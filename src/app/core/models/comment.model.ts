@@ -3,7 +3,7 @@ import { AttractionCategory } from './attraction-category';
 export interface Comment {
   id?: string;
   attractionId: string;
-  name: string;
+  name: string | null;   // null: the author deleted their account
   username?: string | null;
   text: string;
   rating: number;
@@ -15,7 +15,7 @@ export interface Comment {
 export interface StepComment {
   id:         string;
   stepKey:    string;
-  authorName: string;
+  authorName: string | null;   // null: the author deleted their account
   authorUsername?: string | null;
   text:       string;
   createdAt:  string;

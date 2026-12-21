@@ -35,6 +35,8 @@ export class AuthService {
   readonly isLoggedIn  = computed(() => this._token() !== null);
   /** Display state only — the backend decides every waiver and refreshes this on the next auth response. */
   readonly firstPlanAvailable = computed(() => this._user()?.firstPlanAvailable === true);
+  /** F90: the register response said this email belonged to a deleted account (no welcome Token). */
+  readonly returningUserWelcome = signal(false);
 
   private _proactiveTimer: ReturnType<typeof setTimeout> | null = null;
   private _refreshInFlight: Observable<boolean> | null = null;
@@ -84,7 +86,7 @@ export class AuthService {
     );
   }
 
-  register(name: string, email: string, password: string, otp: string): Observable<{ token: string; user: AuthUser }> {
+  register(name: string, email: string, password: string, otp: string): Observable<{ token: string; user: AuthUser; returningUser?: boolean }> {
     if (environment.useMocks) {
       clearPendingReferral();
       return of(this.mockSession(name, email));
@@ -93,11 +95,15 @@ export class AuthService {
     const ref = readPendingReferral();
     const referral = ref ? { referralCode: ref.code, referralChannel: ref.channel } : {};
     return from(this.encryptPayload({ name, email, password, otp })).pipe(
-      switchMap(body => this.http.post<{ token: string; user: AuthUser }>(
+      switchMap(body => this.http.post<{ token: string; user: AuthUser; returningUser?: boolean }>(
         `${environment.apiUrl}/auth/register`, { ...body, ...referral },
         { withCredentials: true, headers: this.anonymousIdHeaders() },
       )),
-      tap(res => { this.setTokens(res.token, res.user); clearPendingReferral(); }),
+      tap(res => {
+        this.setTokens(res.token, res.user);
+        clearPendingReferral();
+        if (res.returningUser === true) this.returningUserWelcome.set(true);
+      }),
       catchError((err: unknown) => {
         const code = this.classifyHttpStatus(err);
         return throwError(() => Object.assign(new Error(code), { code }));
@@ -142,6 +148,33 @@ export class AuthService {
       switchMap(body => this.http.put<{ user: AuthUser }>(`${environment.apiUrl}/auth/profile`, body)),
       tap(res => { localStorage.setItem(SESSION_KEY, JSON.stringify(res.user)); this._user.set(res.user); }),
       catchError((err: unknown) => throwError(() => Object.assign(new Error(this.classifyHttpStatus(err)), { code: this.classifyHttpStatus(err) }))),
+    );
+  }
+
+  dismissReturningUserWelcome(): void {
+    this.returningUserWelcome.set(false);
+  }
+
+  /** F90 §1.10. Errors carry the backend's user-facing Spanish copy as `message`. */
+  requestDeleteOtp(currentPassword: string): Observable<{ message: string }> {
+    if (environment.useMocks) return of({ message: 'Te enviamos un código a tu correo para confirmar la eliminación.' });
+    return from(this.encryptPayload({ currentPassword })).pipe(
+      switchMap(body => this.http.post<{ message: string }>(`${environment.apiUrl}/auth/request-delete-otp`, body)),
+      catchError((err: unknown) => throwError(() => this.serverError(err))),
+    );
+  }
+
+  /** F90 §1.11. On 204 the session is gone server-side; clear it here (callers run the rest of the logout cleanup). */
+  deleteAccount(currentPassword: string, otp: string): Observable<void> {
+    if (environment.useMocks) {
+      if (otp !== '123456') return throwError(() => this.serverError(null, 'Código incorrecto. Se ha enviado un nuevo código a tu correo.'));
+      this.clearTokens();
+      return of(undefined);
+    }
+    return from(this.encryptPayload({ currentPassword, otp })).pipe(
+      switchMap(body => this.http.post<void>(`${environment.apiUrl}/auth/delete-account`, body, { withCredentials: true })),
+      map(() => this.clearTokens()),
+      catchError((err: unknown) => throwError(() => this.serverError(err))),
     );
   }
 
@@ -262,6 +295,12 @@ export class AuthService {
   // migrateAnonymousHighlights middleware.
   private anonymousIdHeaders(): HttpHeaders {
     return new HttpHeaders({ 'X-Anonymous-Id': this.anonymousId.get() });
+  }
+
+  /** Error whose `message` is the backend's `{ error }` copy when it sent one (F90 shows it inline as-is). */
+  private serverError(err: unknown, fallback = $localize`:@@account.delete.genericError:No pudimos completar la solicitud. Inténtalo de nuevo.`): Error & { code: string } {
+    const body = err instanceof HttpErrorResponse ? err.error?.error : undefined;
+    return Object.assign(new Error(typeof body === 'string' ? body : fallback), { code: this.classifyHttpStatus(err) });
   }
 
   private classifyHttpStatus(err: unknown): string {

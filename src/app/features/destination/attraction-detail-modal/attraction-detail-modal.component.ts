@@ -275,7 +275,7 @@ import { UserLinkComponent } from '../../../shared/user-link/user-link.component
             <div class="comments-list">
               @for (c of comments(); track $index) {
                 <div class="comment-row">
-                  <div class="c-avatar" [style.background]="c.color">{{ c.name[0].toUpperCase() }}</div>
+                  <div class="c-avatar" [style.background]="c.color">{{ c.name?.[0]?.toUpperCase() ?? '?' }}</div>
                   <div class="c-bubble">
                     <strong><tb-user-link [name]="c.name" [username]="c.username" /> {{ '⭐'.repeat(c.rating) }} · {{ c.date }}</strong>
                     <div class="c-text">{{ c.text }}</div>

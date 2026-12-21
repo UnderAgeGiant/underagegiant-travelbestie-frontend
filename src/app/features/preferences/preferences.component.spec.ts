@@ -59,9 +59,9 @@ describe('PreferencesComponent — edit account accordion', () => {
     expect(navSpy).toHaveBeenCalled();
   });
 
-  it('has exactly five accordion toggle buttons in the edit-account section (username row + Ciudad de origen)', () => {
+  it('has exactly six accordion toggle buttons in the edit-account section (username row, Ciudad de origen, Eliminar cuenta)', () => {
     const buttons = fixture.nativeElement.querySelectorAll('.pref-accordion-hd');
-    expect(buttons.length).toBe(5);
+    expect(buttons.length).toBe(6);
   });
 
   it('renders the country combobox when the País de residencia section is opened', () => {

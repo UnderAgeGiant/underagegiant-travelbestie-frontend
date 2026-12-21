@@ -4435,6 +4435,78 @@
         <source>No pudimos enviar tu solicitud. Inténtalo más tarde.</source>
         <target>We couldn't send your request. Please try again later.</target>
       </trans-unit>
+      <trans-unit id="user.deleted" datatype="html">
+        <source>Usuario eliminado</source>
+        <target>Deleted user</target>
+      </trans-unit>
+      <trans-unit id="account.delete.genericError" datatype="html">
+        <source>No pudimos completar la solicitud. Inténtalo de nuevo.</source>
+        <target>We couldn't complete the request. Please try again.</target>
+      </trans-unit>
+      <trans-unit id="account.delete.title" datatype="html">
+        <source>Eliminar cuenta</source>
+        <target>Delete account</target>
+      </trans-unit>
+      <trans-unit id="account.delete.lead" datatype="html">
+        <source>Esto elimina tu cuenta para siempre.</source>
+        <target>This deletes your account for good.</target>
+      </trans-unit>
+      <trans-unit id="account.delete.goneLabel" datatype="html">
+        <source>Se borran:</source>
+        <target>Deleted:</target>
+      </trans-unit>
+      <trans-unit id="account.delete.gone" datatype="html">
+        <source>tus viajes, favoritos, seguidores, trofeos, puntajes y notificaciones.</source>
+        <target>your trips, favorites, followers, trophies, scores and notifications.</target>
+      </trans-unit>
+      <trans-unit id="account.delete.keptLabel" datatype="html">
+        <source>Se mantienen:</source>
+        <target>Kept:</target>
+      </trans-unit>
+      <trans-unit id="account.delete.kept" datatype="html">
+        <source>los viajes que otros copiaron, tus comentarios (como "Usuario eliminado") y los viajes compartidos con colaboradores, que pasan al primer colaborador.</source>
+        <target>trips other people copied, your comments (as "Deleted user") and trips shared with collaborators, which pass to the first collaborator.</target>
+      </trans-unit>
+      <trans-unit id="account.delete.continue" datatype="html">
+        <source>Continuar</source>
+        <target>Continue</target>
+      </trans-unit>
+      <trans-unit id="account.delete.codeSentTo" datatype="html">
+        <source>Te enviamos un código a <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ email() }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>.</source>
+        <target>We sent a code to <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ email() }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>.</target>
+      </trans-unit>
+      <trans-unit id="account.delete.resent" datatype="html">
+        <source>Te enviamos un código nuevo.</source>
+        <target>We sent you a new code.</target>
+      </trans-unit>
+      <trans-unit id="account.delete.confirm" datatype="html">
+        <source>Eliminar mi cuenta</source>
+        <target>Delete my account</target>
+      </trans-unit>
+      <trans-unit id="account.delete.resend" datatype="html">
+        <source>Reenviar código</source>
+        <target>Resend code</target>
+      </trans-unit>
+      <trans-unit id="account.delete.cancel" datatype="html">
+        <source>Cancelar</source>
+        <target>Cancel</target>
+      </trans-unit>
+      <trans-unit id="account.delete.done" datatype="html">
+        <source>Tu cuenta fue eliminada.</source>
+        <target>Your account was deleted.</target>
+      </trans-unit>
+      <trans-unit id="welcomeBack.title" datatype="html">
+        <source>¡Bienvenido de vuelta!</source>
+        <target>Welcome back!</target>
+      </trans-unit>
+      <trans-unit id="welcomeBack.body" datatype="html">
+        <source>Qué bueno verte otra vez. Como ya tuviste una cuenta, esta vez no recibes los Token de bienvenida.</source>
+        <target>Good to see you again. Since you had an account before, you don't get the welcome Token this time.</target>
+      </trans-unit>
+      <trans-unit id="welcomeBack.start" datatype="html">
+        <source>Empezar</source>
+        <target>Get started</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
