@@ -103,6 +103,19 @@
                 }
               }
             },
+            "app": {
+              "outputPath": "dist/app",
+              "index": {
+                "input": "src/index.app.html",
+                "output": "index.html"
+              },
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.app.ts"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
