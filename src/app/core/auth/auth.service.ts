@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Injectable, Injector, signal, computed, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable, of, throwError, from } from 'rxjs';
 import { tap, switchMap, catchError, map, finalize, shareReplay } from 'rxjs/operators';
@@ -7,6 +7,7 @@ import { AnonymousIdService } from '../anonymous-id/anonymous-id.service';
 import { markGiftSession } from '../first-plan/first-plan-session';
 import { clearPendingReferral, readPendingReferral } from '../referral/pending-referral';
 import type { Place } from '../models/trip.model';
+import { PushService } from '../push/push.service';
 
 export interface AuthUser {
   name: string;
@@ -25,6 +26,7 @@ const SESSION_KEY = 'tb_session_user';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly anonymousId = inject(AnonymousIdService);
+  private readonly injector = inject(Injector);
 
   // Access token lives in memory only — XSS cannot steal it.
   private _token = signal<string | null>(null);
@@ -229,6 +231,9 @@ export class AuthService {
   }
 
   logout(): void {
+    // F28: unregister this device first (its DELETE needs the JWT), so the next user here gets no pushes of ours.
+    // Looked up lazily: PushService → ApiService must never be built during AuthService's construction (NG0200).
+    void this.injector.get(PushService).disable();
     if (!environment.useMocks && localStorage.getItem(SESSION_KEY)) {
       // Fire-and-forget — the backend reads + clears the cookie; we don't block the UI.
       this.http.post(`${environment.apiUrl}/auth/logout`, {}, { withCredentials: true }).subscribe();

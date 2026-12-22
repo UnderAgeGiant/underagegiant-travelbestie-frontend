@@ -26,7 +26,11 @@ content = replace(content, 'RSA_PUBLIC_KEY_PLACEHOLDER',     rsaPublicKey);
 content = replace(content, 'TURNSTILE_SITE_KEY_PLACEHOLDER', turnstileSiteKey);
 content = replace(content, 'PAYPAL_CLIENT_ID_PLACEHOLDER',   paypalClientId);
 content = replace(content, 'SITE_URL_PLACEHOLDER',            siteUrl);
+// F28 web push (public web config, not secrets). Unset -> empty -> PushService.supported is false, the switch hides.
+for (const k of ['FIREBASE_API_KEY', 'FIREBASE_PROJECT_ID', 'FIREBASE_APP_ID', 'FIREBASE_MESSAGING_SENDER_ID', 'FIREBASE_VAPID_KEY']) {
+  content = replace(content, `${k}_PLACEHOLDER`, process.env[k] ?? '');
+}
 content = replace(content, 'useMocks: false',                `useMocks: ${useMocks}`);
 
 writeFileSync(filePath, content, 'utf8');
-console.log(`patch-env: apiUrl=${apiUrl}, useMocks=${useMocks}, rsaPublicKey=${rsaPublicKey ? '[set]' : '[EMPTY]'}, turnstileSiteKey=${turnstileSiteKey ? '[set]' : '[EMPTY — set TURNSTILE_SITE_KEY in Vercel]'}, paypalClientId=${paypalClientId ? '[set]' : '[EMPTY — set PAYPAL_CLIENT_ID in Vercel]'}, siteUrl=${siteUrl}`);
+console.log(`patch-env: apiUrl=${apiUrl}, useMocks=${useMocks}, rsaPublicKey=${rsaPublicKey ? '[set]' : '[EMPTY]'}, turnstileSiteKey=${turnstileSiteKey ? '[set]' : '[EMPTY — set TURNSTILE_SITE_KEY in Vercel]'}, paypalClientId=${paypalClientId ? '[set]' : '[EMPTY — set PAYPAL_CLIENT_ID in Vercel]'}, siteUrl=${siteUrl}, firebase=${process.env.FIREBASE_VAPID_KEY ? '[set]' : '[EMPTY: web push off]'}`);

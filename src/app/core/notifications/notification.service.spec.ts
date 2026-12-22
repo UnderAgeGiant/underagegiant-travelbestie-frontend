@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -5,6 +7,7 @@ import { NotificationService } from './notification.service';
 import { AuthService } from '../auth/auth.service';
 import { TrophyCelebrationService } from '../trophies/trophy-celebration.service';
 import { environment } from '../../../environments/environment';
+import { PushService } from '../push/push.service';
 
 describe('NotificationService', () => {
   let httpMock: HttpTestingController;
@@ -93,50 +96,62 @@ describe('NotificationService', () => {
   });
 });
 
-describe('NotificationService — background tabs (C4)', () => {
+describe('NotificationService — push-driven refresh, no poll (F28)', () => {
   let httpMock: HttpTestingController;
-  let svc: NotificationService;
   let hidden = false;
+  const loggedIn = signal(false);
+  const received$ = new Subject<void>();
+  const resync = jest.fn();
   const statusRequests = () => httpMock.match(`${environment.apiUrl}/notifications/status`);
 
   beforeEach(() => {
     jest.useFakeTimers();
     hidden = false;
+    loggedIn.set(false);
+    resync.mockReset();
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: AuthService, useValue: { isLoggedIn: () => false } },
+        { provide: AuthService, useValue: { isLoggedIn: loggedIn } },
+        { provide: PushService, useValue: { received$, resync } },
       ],
     });
     httpMock = TestBed.inject(HttpTestingController);
-    svc = TestBed.inject(NotificationService);
-    // Flush the constructor's effect deterministically now, the way real boot naturally
-    // would (Angular ticks soon after construction) — otherwise, under fake timers, its
-    // first run can land mid-test (inside a later advanceTimersByTime), spuriously
-    // clearing a poll timer this describe block starts manually via startPolling().
+    TestBed.inject(NotificationService);
     TestBed.tick();
   });
 
   afterEach(() => {
-    TestBed.resetTestingModule();   // destroys the service → removes its listener + interval
+    TestBed.resetTestingModule();   // destroys the service → removes its listener
     jest.useRealTimers();
   });
 
-  it('skips interval polls while the tab is hidden', () => {
-    svc['startPolling']();
-    statusRequests().forEach(r => r.flush({ count: 0, muted: false }));   // immediate first refresh
-    hidden = true;
+  const login = () => {
+    loggedIn.set(true);
+    TestBed.tick();
+    const reqs = statusRequests();
+    expect(reqs).toHaveLength(1);
+    reqs[0].flush({ count: 0, muted: false });
+  };
+
+  it('refreshes once at login and re-syncs the push device', () => {
+    login();
+    expect(resync).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not poll: no status call 3 minutes after login', () => {
+    login();
     jest.advanceTimersByTime(3 * 60_000);
     expect(statusRequests()).toHaveLength(0);
   });
 
-  it('refreshes once when the tab becomes visible again', () => {
-    svc['startPolling']();
-    statusRequests().forEach(r => r.flush({ count: 0, muted: false }));
+  it('refreshes once when the tab becomes visible again (works with permission denied: no push needed)', () => {
+    login();
     hidden = true;
-    jest.advanceTimersByTime(60_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(statusRequests()).toHaveLength(0);
     hidden = false;
     document.dispatchEvent(new Event('visibilitychange'));
     const reqs = statusRequests();
@@ -144,17 +159,17 @@ describe('NotificationService — background tabs (C4)', () => {
     reqs[0].flush({ count: 1, muted: false });
   });
 
-  it('does not poll on visibilitychange when polling never started (logged out)', () => {
-    document.dispatchEvent(new Event('visibilitychange'));
-    expect(statusRequests()).toHaveLength(0);
-  });
-
-  it('still polls on the interval while visible', () => {
-    svc['startPolling']();
-    statusRequests().forEach(r => r.flush({ count: 0, muted: false }));
-    jest.advanceTimersByTime(60_000);
+  it('refreshes once on a foreground push message', () => {
+    login();
+    received$.next();
     const reqs = statusRequests();
     expect(reqs).toHaveLength(1);
-    reqs[0].flush({ count: 0, muted: false });
+    reqs[0].flush({ count: 1, muted: false });
+  });
+
+  it('ignores visibility and push while logged out', () => {
+    document.dispatchEvent(new Event('visibilitychange'));
+    received$.next();
+    expect(statusRequests()).toHaveLength(0);
   });
 });

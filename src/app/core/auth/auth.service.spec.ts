@@ -4,6 +4,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { of } from 'rxjs';
 import { AuthService } from './auth.service';
 import { authInterceptor } from './auth.interceptor';
+import { PushService } from '../push/push.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -129,6 +130,16 @@ describe('AuthService', () => {
     service.logout();
     expect(service.token()).toBeNull();
     expect(service.currentUser()).toBeNull();
+  });
+
+  it('logout unregisters this device from push while the JWT is still set (F28)', () => {
+    const push = TestBed.inject(PushService);
+    let tokenAtDisable: string | null = 'unset';
+    jest.spyOn(push, 'disable').mockImplementation(() => { tokenAtDisable = service.token(); return Promise.resolve(); });
+    service.setTokens('jwt-1', { name: 'A', email: 'a@x.cl' });
+    service.logout();
+    expect(tokenAtDisable).toBe('jwt-1');
+    http.match(() => true).forEach(r => r.flush({}));
   });
 });
 

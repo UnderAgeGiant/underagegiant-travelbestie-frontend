@@ -3,8 +3,8 @@ import { ApiService } from '../api/api.service';
 import { AuthService } from '../auth/auth.service';
 import { TrophyCelebrationService } from '../trophies/trophy-celebration.service';
 import { AppNotification } from '../models/notification.model';
+import { PushService } from '../push/push.service';
 
-const POLL_INTERVAL_MS = 60_000;
 const SHAKE_MS = 900;   // matches the notif-shake CSS animation duration
 
 @Injectable({ providedIn: 'root' })
@@ -12,6 +12,7 @@ export class NotificationService {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly celebration = inject(TrophyCelebrationService);
+  private readonly push = inject(PushService);
 
   private readonly _notifications = signal<AppNotification[]>([]);
   private readonly _unreadCount   = signal(0);
@@ -23,25 +24,29 @@ export class NotificationService {
   readonly muted         = this._muted.asReadonly();
   readonly shaking       = this._shaking.asReadonly();
 
-  private pollTimer: ReturnType<typeof setInterval> | null = null;
   private shakeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    // F28: no poll. The badge refreshes at login, when the tab becomes visible again, and on a foreground push.
     effect(() => {
       const loggedIn = this.auth.isLoggedIn();
-      untracked(() => (loggedIn ? this.startPolling() : this.stopAndClear()));
+      untracked(() => {
+        if (!loggedIn) { this.clear(); return; }
+        this.refreshStatus();
+        void this.push.resync();
+      });
     }, { allowSignalWrites: true });
 
-    // Background tabs don't poll; returning to the tab refreshes once (native Page Visibility API).
-    const onVisibility = () => { if (!document.hidden && this.pollTimer) this.refreshStatus(); };
+    const onVisibility = () => { if (!document.hidden && this.auth.isLoggedIn()) this.refreshStatus(); };
     document.addEventListener('visibilitychange', onVisibility);
+    const sub = this.push.received$.subscribe(() => { if (this.auth.isLoggedIn()) this.refreshStatus(); });
     inject(DestroyRef).onDestroy(() => {
       document.removeEventListener('visibilitychange', onVisibility);
-      if (this.pollTimer) clearInterval(this.pollTimer);
+      sub.unsubscribe();
     });
   }
 
-  /** Poll target: unread count + mute flag. Shakes the bell on a count increase. */
+  /** Unread count + mute flag. Shakes the bell on a count increase. */
   refreshStatus(): void {
     this.api.getNotificationStatus().subscribe({
       next: ({ count, muted }) => {
@@ -49,7 +54,7 @@ export class NotificationService {
         if (!muted && count > this._unreadCount()) this.triggerShake();
         this._unreadCount.set(count);
       },
-      error: () => { /* non-fatal — next poll retries */ },
+      error: () => { /* non-fatal — the next focus or push retries */ },
     });
   }
 
@@ -89,14 +94,7 @@ export class NotificationService {
     this.shakeTimer = setTimeout(() => this._shaking.set(false), SHAKE_MS);
   }
 
-  private startPolling(): void {
-    if (this.pollTimer) return;
-    this.refreshStatus();
-    this.pollTimer = setInterval(() => { if (!document.hidden) this.refreshStatus(); }, POLL_INTERVAL_MS);
-  }
-
-  private stopAndClear(): void {
-    if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
+  private clear(): void {
     this._notifications.set([]);
     this._unreadCount.set(0);
     this._muted.set(false);

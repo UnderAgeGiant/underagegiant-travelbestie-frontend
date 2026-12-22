@@ -36,6 +36,6 @@ describe('middleware matcher — Vercel internals', () => {
 
 describe('middleware matcher — /.well-known (F87)', () => {
   it('runs on /.well-known/* even with a file extension, so it can answer a real 404', () => {
-    for (const p of ['/.well-known/ard.json', '/.well-known/anything']) expect(matches(p)).toBe(true);
+    for (const p of ['/.well-known/ard.json', '/.well-known/anything', '/.well-known/apple-app-site-association', '/.well-known/assetlinks.json']) expect(matches(p)).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { NotificationService } from '../../../core/notifications/notification.service';
+import { PushService } from '../../../core/push/push.service';
 import { AppNotification } from '../../../core/models/notification.model';
 import { shareRedirectPath } from '../../../core/routing/share-redirect.util';
 
@@ -41,6 +42,19 @@ import { shareRedirectPath } from '../../../core/routing/share-redirect.util';
               }
             </button>
           </div>
+          @if (push.supported()) {
+            <div class="notif-push-row">
+              <button type="button" role="switch" class="ai-flow-switch" data-testid="notif-push-switch"
+                      [attr.aria-checked]="push.enabled()" [attr.aria-disabled]="pushLoading() || null"
+                      (click)="togglePush()">
+                <span class="ai-flow-switch-label" i18n="@@notif.pushSwitch">Recibir avisos en este dispositivo</span>
+                <span class="ai-flow-switch-track" aria-hidden="true"><span class="ai-flow-switch-knob"></span></span>
+              </button>
+              @if (pushDenied()) {
+                <div class="notif-push-hint" i18n="@@notif.pushDenied">Tu navegador bloqueó los avisos. Permítelos en la configuración del sitio.</div>
+              }
+            </div>
+          }
           <div class="notif-list">
             @if (notif.notifications().length === 0) {
               <div class="notif-empty" i18n="@@notif.empty">Sin notificaciones aún</div>
@@ -60,8 +74,22 @@ import { shareRedirectPath } from '../../../core/routing/share-redirect.util';
 })
 export class NotificationBellComponent {
   readonly notif = inject(NotificationService);
+  readonly push = inject(PushService);
+  readonly pushLoading = signal(false);
+  readonly pushDenied = signal(false);
   private readonly router = inject(Router);
   readonly panelOpen = signal(false);
+
+  /** A tap is the only place the browser's permission prompt may appear (never on load). */
+  async togglePush(): Promise<void> {
+    if (this.pushLoading()) return;
+    this.pushLoading.set(true);
+    try {
+      if (this.push.enabled()) await this.push.disable();
+      else this.pushDenied.set(await this.push.enable() === 'denied');
+    } catch { /* token or POST failed: the switch stays off */ }
+    this.pushLoading.set(false);
+  }
 
   togglePanel(): void {
     const opening = !this.panelOpen();

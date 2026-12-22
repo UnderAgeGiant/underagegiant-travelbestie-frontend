@@ -609,6 +609,17 @@ export class ApiService {
     return this.http.put<{ muted: boolean }>(`${this.base}/notifications/mute`, { muted });
   }
 
+  // ── Push devices (F28, contracts §21.2 / §21.3) ──────────────
+  registerPushDevice(token: string, platform: 'android' | 'ios' | 'web'): Observable<void> {
+    if (this.useMocks) return of(undefined);
+    return this.http.post<void>(`${this.base}/push/devices`, { token, platform });
+  }
+
+  removePushDevice(token: string): Observable<void> {
+    if (this.useMocks) return of(undefined);
+    return this.http.delete<void>(`${this.base}/push/devices`, { body: { token } });
+  }
+
   // ── Trophies (Feature 69) ────────────────────────────────────
   getTrophies(): Observable<TrophiesResponse> {
     if (this.useMocks) return of(MOCK_TROPHIES);
