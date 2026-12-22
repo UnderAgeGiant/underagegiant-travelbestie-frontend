@@ -112,12 +112,16 @@ describe('MobileAttractionsModalComponent — bottom sheet', () => {
     expect(fixture.nativeElement.querySelector('.att-sheet')).toBeNull();
   });
 
-  it('resets to the peek (non-expanded) height and scrolls the timeline into view each time it opens', async () => {
+  it.each([
+    ['the day tabs, so the hour grid shows above the sheet on short phones', '', '.tl-days-row'],
+    ['the timeline itself when it is collapsed (its day tabs are hidden)', 'collapsed', 'tb-day-timeline'],
+  ])('resets to the peek (non-expanded) height and scrolls to %s', async (_, collapsed, target) => {
     setup(true);
     const timelineEl = document.createElement('tb-day-timeline');
+    timelineEl.innerHTML = `<div class="timeline-panel ${collapsed}"><div class="tl-days-row"></div></div>`;
     document.body.appendChild(timelineEl);
     // scrollIntoView, not scrollTo: it respects scroll-padding-top, so the pinned mobile bar doesn't cover the timeline's head.
-    const scrollIntoView = (timelineEl.scrollIntoView = jest.fn());
+    const scrollIntoView = (document.querySelector(target)!.scrollIntoView = jest.fn());
 
     modal.open();
     fixture.detectChanges();

@@ -104,11 +104,13 @@ export class MobileAttractionsModalComponent {
     // Bring tb-day-timeline into the area still exposed above the sheet when it opens — the
     // trigger button lives up in the stop list, so without this the page is usually still
     // scrolled near the top (showing the stop list, not the timeline) the moment the sheet
-    // appears, defeating the whole point of leaving it visible.
+    // appears, defeating the whole point of leaving it visible. Aim at the day tabs: with the
+    // timeline's header on screen too, short phones have no room left for the hour grid.
     effect(() => {
       if (!this.device.isMobile() || !this.modal.isOpen() || !this.city()) return;
       this.expanded.set(false);
-      queueMicrotask(() => document.querySelector('tb-day-timeline')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
+      queueMicrotask(() => (document.querySelector('.timeline-panel:not(.collapsed) .tl-days-row') ?? document.querySelector('tb-day-timeline'))
+        ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
     });
   }
 
