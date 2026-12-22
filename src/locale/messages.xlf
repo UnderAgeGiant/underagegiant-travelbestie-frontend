@@ -4845,70 +4845,77 @@
         <source>Notificaciones</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">22</context>
+          <context context-type="linenumber">23</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notif.panelTitle" datatype="html">
         <source>Notificaciones</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">36,37</context>
+          <context context-type="linenumber">37,38</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notif.unmute" datatype="html">
         <source>Silenciadas — reactivar</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">39,40</context>
+          <context context-type="linenumber">40,41</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notif.mute" datatype="html">
         <source>Silenciar todas</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">41,42</context>
+          <context context-type="linenumber">42,43</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notif.pushSwitch" datatype="html">
         <source>Recibir avisos en este dispositivo</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">50,51</context>
+          <context context-type="linenumber">51,52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="notif.pushDeniedApp" datatype="html">
+        <source>Los avisos están bloqueados. Permítelos en los ajustes de tu teléfono.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
+          <context context-type="linenumber">56,57</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notif.pushDenied" datatype="html">
         <source>Tu navegador bloqueó los avisos. Permítelos en la configuración del sitio.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">54,56</context>
+          <context context-type="linenumber">58,60</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notif.empty" datatype="html">
         <source>Sin notificaciones aún</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">60,62</context>
+          <context context-type="linenumber">65,67</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notif.now" datatype="html">
         <source>ahora</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">128</context>
+          <context context-type="linenumber">113</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notif.minsAgo" datatype="html">
         <source>hace <x id="count" equiv-text="mins"/> min</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">129</context>
+          <context context-type="linenumber">114</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notif.hoursAgo" datatype="html">
         <source>hace <x id="count" equiv-text="hours"/> h</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/nav/shared/notification-bell.component.ts</context>
-          <context context-type="linenumber">131</context>
+          <context context-type="linenumber">116</context>
         </context-group>
       </trans-unit>
       <trans-unit id="notFound.title" datatype="html">

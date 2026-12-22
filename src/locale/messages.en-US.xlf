@@ -120,6 +120,10 @@
         <source>Recibir avisos en este dispositivo</source>
         <target>Get alerts on this device</target>
       </trans-unit>
+      <trans-unit id="notif.pushDeniedApp" datatype="html">
+        <source>Los avisos están bloqueados. Permítelos en los ajustes de tu teléfono.</source>
+        <target>Notifications are blocked. Allow them in your phone's settings.</target>
+      </trans-unit>
       <trans-unit id="notif.pushDenied" datatype="html">
         <source>Tu navegador bloqueó los avisos. Permítelos en la configuración del sitio.</source>
         <target>Your browser blocked alerts. Allow them in the site settings.</target>

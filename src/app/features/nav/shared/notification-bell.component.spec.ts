@@ -88,7 +88,7 @@ describe('NotificationBellComponent — open() follows the backend url', () => {
 describe('NotificationBellComponent — push switch (F28)', () => {
   const supported = signal(true);
   const enabled = signal(false);
-  const push = { supported, enabled, enable: jest.fn().mockResolvedValue('granted'), disable: jest.fn().mockResolvedValue(undefined), received$: new Subject<void>(), resync: jest.fn() };
+  const push = { supported, enabled, enable: jest.fn().mockResolvedValue('granted'), turnOff: jest.fn().mockResolvedValue(undefined), received$: new Subject<void>(), resync: jest.fn() };
 
   const render = () => {
     TestBed.configureTestingModule({
@@ -102,7 +102,7 @@ describe('NotificationBellComponent — push switch (F28)', () => {
   };
   const sw = (f: { nativeElement: HTMLElement }) => f.nativeElement.querySelector<HTMLButtonElement>('[data-testid="notif-push-switch"]');
 
-  beforeEach(() => { supported.set(true); enabled.set(false); push.enable.mockClear(); push.disable.mockClear(); });
+  beforeEach(() => { supported.set(true); enabled.set(false); push.enable.mockClear(); push.turnOff.mockClear(); });
 
   it('is hidden when push is unsupported', () => {
     supported.set(false);
@@ -131,7 +131,7 @@ describe('NotificationBellComponent — push switch (F28)', () => {
     enabled.set(true);
     const f = render();
     sw(f)!.click();
-    expect(push.disable).toHaveBeenCalledTimes(1);
+    expect(push.turnOff).toHaveBeenCalledTimes(1);
     expect(push.enable).not.toHaveBeenCalled();
   });
 });
