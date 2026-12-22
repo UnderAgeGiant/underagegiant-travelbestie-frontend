@@ -108,12 +108,7 @@ export class MobileAttractionsModalComponent {
     effect(() => {
       if (!this.device.isMobile() || !this.modal.isOpen() || !this.city()) return;
       this.expanded.set(false);
-      queueMicrotask(() => {
-        const timelineEl = document.querySelector('tb-day-timeline');
-        if (!timelineEl) return;
-        const top = timelineEl.getBoundingClientRect().top + window.scrollY - 8;
-        window.scrollTo({ top, behavior: 'smooth' });
-      });
+      queueMicrotask(() => document.querySelector('tb-day-timeline')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
     });
   }
 

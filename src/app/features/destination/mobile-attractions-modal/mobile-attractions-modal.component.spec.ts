@@ -114,10 +114,10 @@ describe('MobileAttractionsModalComponent — bottom sheet', () => {
 
   it('resets to the peek (non-expanded) height and scrolls the timeline into view each time it opens', async () => {
     setup(true);
-    const scrollToSpy = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const timelineEl = document.createElement('tb-day-timeline');
     document.body.appendChild(timelineEl);
-    jest.spyOn(timelineEl, 'getBoundingClientRect').mockReturnValue({ top: 400 } as DOMRect);
+    // scrollIntoView, not scrollTo: it respects scroll-padding-top, so the pinned mobile bar doesn't cover the timeline's head.
+    const scrollIntoView = (timelineEl.scrollIntoView = jest.fn());
 
     modal.open();
     fixture.detectChanges();
@@ -126,9 +126,8 @@ describe('MobileAttractionsModalComponent — bottom sheet', () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    expect(scrollToSpy).toHaveBeenCalledWith(expect.objectContaining({ top: expect.any(Number), behavior: 'smooth' }));
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
 
     document.body.removeChild(timelineEl);
-    scrollToSpy.mockRestore();
   });
 });
