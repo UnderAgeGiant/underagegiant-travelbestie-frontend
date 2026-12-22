@@ -69,3 +69,7 @@ GoogleService-Info.plist
 
 # F28 app build (npm run build:app writes it from environment.production.ts)
 /src/environments/environment.app.ts
+
+ios/build/
+vendor/bundle/
+.bundle/
