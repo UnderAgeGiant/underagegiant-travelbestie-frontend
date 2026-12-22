@@ -68,6 +68,11 @@ export const tooManyRequestsSeo: RouteSeo = () => ({
   noindex: true,
 });
 
+export const updateRequiredSeo: RouteSeo = () => ({
+  title: $localize`:@@seo.updateRequired.title:Actualiza la app | Tripilove`,
+  noindex: true,
+});
+
 export const notFoundSeo: RouteSeo = () => ({
   title: $localize`:@@seo.notFound.title:Página no encontrada | Tripilove`,
   noindex: true,

@@ -14,6 +14,7 @@ import { ItineraryExportBody } from '../models/itinerary-export.model';
 import { TripStop } from '../models/trip.model';
 import { attractionsStatus, loadCityAttractions } from '../../data/attractions.data';
 import { environment } from '../../../environments/environment';
+import { saveFile } from '../platform/save-file.util';
 import { SavedPlansService, SavedPlan } from './saved-plans.service';
 
 /** Export and unpublish for a saved trip — shared by Mis viajes and the user panel's actions menu. */
@@ -76,10 +77,8 @@ export class PlanActionsService {
     this.api.exportItinerary(plan.id, this.exportBody(plan.stops)).subscribe({
       next: (blob) => {
         const slug = plan.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `itinerario-${slug}.xlsx`; a.click();
-        URL.revokeObjectURL(url);
+        saveFile(blob, `itinerario-${slug}.xlsx`)
+          .catch(() => this.toast.show($localize`:@@myTrips.itineraryDownloadError:Error al descargar el itinerario`));
         this.exportingPlanId.set(null);
         this.toast.show($localize`:@@myTrips.itineraryDownloaded:Itinerario descargado`);
         if (!plan.exportedAt) {

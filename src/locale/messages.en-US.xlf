@@ -910,6 +910,22 @@
         <source> para esta acción.</source>
         <target> token for this action.</target>
       </trans-unit>
+      <trans-unit id="updateRequired.title" datatype="html">
+        <source>Actualiza la app</source>
+        <target>Update the app</target>
+      </trans-unit>
+      <trans-unit id="updateRequired.body" datatype="html">
+        <source>Esta versión ya no es compatible. Descarga la última para seguir usando Tripilove.</source>
+        <target>This version is no longer supported. Get the latest one to keep using Tripilove.</target>
+      </trans-unit>
+      <trans-unit id="updateRequired.cta" datatype="html">
+        <source>Actualizar</source>
+        <target>Update</target>
+      </trans-unit>
+      <trans-unit id="seo.updateRequired.title" datatype="html">
+        <source>Actualiza la app | Tripilove</source>
+        <target>Update the app | Tripilove</target>
+      </trans-unit>
       <trans-unit id="app.paymentsNotice" datatype="html">
         <source>Comprar Token no está disponible en la app, solo en web</source>
         <target>Buying Token isn't available in the app, only on the web</target>

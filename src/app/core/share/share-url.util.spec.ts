@@ -1,4 +1,6 @@
-import { buildShareLink, buildWhatsappUrl, shareMessage, withReferral } from './share-url.util';
+import { Capacitor } from '@capacitor/core';
+import { environment } from '../../../environments/environment';
+import { publicOrigin, buildShareLink, buildWhatsappUrl, shareMessage, withReferral } from './share-url.util';
 
 describe('share url helpers', () => {
   it('builds the public share link from a shareId', () => {
@@ -13,6 +15,15 @@ describe('share url helpers', () => {
     expect(text).toContain('🌍');
     expect(text).toContain('Mi Viaje');
     expect(text).toContain('https://tripilove.app/shared/abc');
+  });
+
+  it('in the app links use the public site, never https://localhost', () => {
+    expect(publicOrigin()).toBe(location.origin);
+    const native = jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    const site = jest.replaceProperty(environment, 'siteUrl', 'https://tripilove.com');
+    expect(buildShareLink('abc')).toBe('https://tripilove.com/shared/abc');
+    expect(decodeURIComponent(buildWhatsappUrl('V', 'abc'))).toContain('https://tripilove.com/shared/abc');
+    native.mockRestore(); site.restore();
   });
 
   it('withReferral leaves the link unchanged without a code (logged-out sharer)', () => {

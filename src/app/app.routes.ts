@@ -1,8 +1,10 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
-import { aboutSeo, aiPlanningSeo, firstPlanSeo, guidesSeo, karmaHistorySeo, myTripsSeo, notFoundSeo, planSeo, privacySeo, dataDeletionSeo, preferencesSeo, publicProfileSeo, sharedPendingSeo, termsSeo, tooManyRequestsSeo } from './core/seo/seo-pages';
+import { aboutSeo, aiPlanningSeo, firstPlanSeo, guidesSeo, karmaHistorySeo, myTripsSeo, notFoundSeo, planSeo, privacySeo, dataDeletionSeo, preferencesSeo, publicProfileSeo, sharedPendingSeo, termsSeo, tooManyRequestsSeo, updateRequiredSeo } from './core/seo/seo-pages';
 import { cityGuideSlugGuard } from './features/city-guide/city-guide.guard';
 import { landingGuard } from './features/shell/landing.guard';
+import { PlatformService } from './core/platform/platform.service';
 
 export const routes: Routes = [
   {
@@ -93,6 +95,13 @@ export const routes: Routes = [
     path: 'demasiadas-visitas',
     data: { seo: tooManyRequestsSeo },
     loadComponent: () => import('./features/too-many-requests/too-many-requests.component').then(m => m.TooManyRequestsComponent),
+  },
+  {
+    // F28: an unsupported app version ends here; the web can always leave.
+    path: 'update-required',
+    canDeactivate: [() => !inject(PlatformService).isNative],
+    data: { seo: updateRequiredSeo },
+    loadComponent: () => import('./features/update-required/update-required.component').then(m => m.UpdateRequiredComponent),
   },
   {
     path: '**',

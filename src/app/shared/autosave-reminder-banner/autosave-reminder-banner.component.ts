@@ -10,7 +10,7 @@ const REMINDER_DISMISS_MS = 8000;
     .autosave-reminder-banner {
       position: fixed; top: 0; left: 0; right: 0; z-index: 500;
       display: flex; align-items: center; justify-content: center; gap: 12px;
-      padding: 10px 20px; background: oklch(88% 0.15 85); color: oklch(30% 0.08 85);
+      padding: calc(10px + var(--sat)) 20px 10px; background: oklch(88% 0.15 85); color: oklch(30% 0.08 85);
       font-size: 13px; font-weight: 500; text-align: center; line-height: 1.4;
       box-shadow: 0 2px 10px oklch(0% 0 0/.12);
       animation: reminderSlideDown .25s ease;

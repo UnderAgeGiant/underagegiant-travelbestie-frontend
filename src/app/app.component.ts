@@ -6,6 +6,9 @@ import { TripCardService } from './features/trip-card/trip-card.service';
 import { ToastComponent } from './shared/toast/toast.component';
 import { ToastService } from './core/ui/toast.service';
 import { ReferralService } from './core/referral/referral.service';
+import { AppLinksService } from './core/platform/app-links.service';
+import { AppVersionService } from './core/platform/app-version.service';
+import { BackButtonService } from './core/platform/back-button.service';
 import { AuthService } from './core/auth/auth.service';
 import { ReferralWelcomeComponent } from './features/referral-welcome/referral-welcome.component';
 import { WelcomeBackModalComponent } from './shared/welcome-back-modal/welcome-back-modal.component';
@@ -26,6 +29,10 @@ export class AppComponent {
     private readonly auth = inject(AuthService);
 
     constructor() {
+        // F28: each does nothing on the web. Links register before the router's first navigation, which they wait for.
+        inject(AppLinksService).start();
+        inject(BackButtonService).start();
+        void inject(AppVersionService).check();
         // F81: remember an invite code from the landing URL, then strip it from the address bar.
         this.referral.captureFromUrl();
         // Load the user's own code up front so a copied link or card QR carries it from the first click.

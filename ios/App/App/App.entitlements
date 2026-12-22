@@ -4,5 +4,10 @@
 <dict>
 	<key>aps-environment</key>
 	<string>$(APS_ENVIRONMENT)</string>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:tripilove.com</string>
+		<string>applinks:www.tripilove.com</string>
+	</array>
 </dict>
 </plist>

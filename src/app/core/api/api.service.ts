@@ -544,6 +544,11 @@ export class ApiService {
     return this.http.get<FavoritedTrip[]>(`${this.base}/favorites`);
   }
 
+  /** F28 §21.1: the oldest app version the backend still supports. */
+  getMinAppVersion(platform: string): Observable<{ minVersion: string }> {
+    return this.http.get<{ minVersion: string }>(`${this.base}/app/min-version`, { params: { platform } });
+  }
+
   /** F81 §19.1: the user's referral code (created on first call) and counts. */
   getMyReferrals(): Observable<ReferralSummary> {
     if (this.useMocks) {
