@@ -38,6 +38,7 @@
     "@angular/localize": "^22.0.2",
     "@angular/platform-browser": "^22.0.2",
     "@angular/router": "^22.0.2",
+    "@aparajita/capacitor-secure-storage": "^8.0.1",
     "@capacitor/android": "^8.7.1",
     "@capacitor/core": "^8.7.1",
     "@capacitor/ios": "^8.7.1",
