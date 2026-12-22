@@ -59,3 +59,17 @@ ARCHITECTURE.MD
 
 # Generated per-city attraction JSON (npm run data)
 /public/data/attractions/
+
+# firebase config
+firebase-config.json
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore
+
+# F28 app build (npm run build:app writes it from environment.production.ts)
+/src/environments/environment.app.ts
+
+ios/build/
+vendor/bundle/
+.bundle/

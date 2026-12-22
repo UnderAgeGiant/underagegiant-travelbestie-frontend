@@ -5,6 +5,8 @@ import { TripCardService } from './trip-card.service';
 import { TripCardData, buildTripCardData, tripCardFileName } from './trip-card-data.util';
 import { pickMiel, renderTripCard } from './trip-card-render';
 import { buildWhatsappUrl, shareMessage } from '../../core/share/share-url.util';
+import { Capacitor } from '@capacitor/core';
+import { saveFile } from '../../core/platform/save-file.util';
 import { ReferralService } from '../../core/referral/referral.service';
 
 const STREAMER_COLORS = ['#F4B740', '#E8506A', '#4A7BE0', '#7CC4A4', '#B48CF2'];
@@ -190,6 +192,10 @@ export class TripCardDialogComponent {
   download(): void {
     const src = this.preview();
     if (!src || !this.file) return;
+    if (Capacitor.isNativePlatform()) {
+      saveFile(this.file, this.file.name).catch(() => this.shareError.set(true));
+      return;
+    }
     const a = document.createElement('a');
     a.href = src;
     a.download = this.file.name;

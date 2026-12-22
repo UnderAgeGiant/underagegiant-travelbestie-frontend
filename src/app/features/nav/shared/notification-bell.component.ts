@@ -3,7 +3,8 @@ import { Router } from '@angular/router';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { PushService } from '../../../core/push/push.service';
 import { AppNotification } from '../../../core/models/notification.model';
-import { shareRedirectPath } from '../../../core/routing/share-redirect.util';
+import { openAppPath } from '../../../core/routing/open-app-path.util';
+import { PlatformService } from '../../../core/platform/platform.service';
 
 /**
  * Nav bell with unread badge + floating notification panel (mirrors the
@@ -51,7 +52,11 @@ import { shareRedirectPath } from '../../../core/routing/share-redirect.util';
                 <span class="ai-flow-switch-track" aria-hidden="true"><span class="ai-flow-switch-knob"></span></span>
               </button>
               @if (pushDenied()) {
-                <div class="notif-push-hint" i18n="@@notif.pushDenied">Tu navegador bloqueó los avisos. Permítelos en la configuración del sitio.</div>
+                @if (isNative) {
+                  <div class="notif-push-hint" i18n="@@notif.pushDeniedApp">Los avisos están bloqueados. Permítelos en los ajustes de tu teléfono.</div>
+                } @else {
+                  <div class="notif-push-hint" i18n="@@notif.pushDenied">Tu navegador bloqueó los avisos. Permítelos en la configuración del sitio.</div>
+                }
               }
             </div>
           }
@@ -75,6 +80,7 @@ import { shareRedirectPath } from '../../../core/routing/share-redirect.util';
 export class NotificationBellComponent {
   readonly notif = inject(NotificationService);
   readonly push = inject(PushService);
+  readonly isNative = inject(PlatformService).isNative;
   readonly pushLoading = signal(false);
   readonly pushDenied = signal(false);
   private readonly router = inject(Router);
@@ -85,7 +91,7 @@ export class NotificationBellComponent {
     if (this.pushLoading()) return;
     this.pushLoading.set(true);
     try {
-      if (this.push.enabled()) await this.push.disable();
+      if (this.push.enabled()) await this.push.turnOff();
       else this.pushDenied.set(await this.push.enable() === 'denied');
     } catch { /* token or POST failed: the switch stays off */ }
     this.pushLoading.set(false);
@@ -97,30 +103,9 @@ export class NotificationBellComponent {
     if (opening) this.notif.openPanel();
   }
 
-  // Angular's default onSameUrlNavigation ('ignore') makes navigateByUrl(path) a silent
-  // no-op whenever the Router already tracks `path` as current — which can happen after
-  // any of this app's many signal-only view switches (see NavFacadeService.onLogoClick())
-  // leave the Router's URL stale relative to what's actually on screen. Bouncing through a
-  // skipLocationChange hop to '/' first (never a real target — notification urls are concrete
-  // routes, never bare '/') guarantees the Router treats the
-  // follow-up navigation as genuinely different, so it always actually fires.
-  private forceNavigate(path: string): void {
-    if (this.router.url === path) {
-      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => this.router.navigateByUrl(path));
-    } else {
-      this.router.navigateByUrl(path);
-    }
-  }
-
   open(n: AppNotification): void {
     this.panelOpen.set(false);
-    // n.url is the backend-issued in-app route, optionally ?focus=<id> (contracts §9). Only ever follow
-    // an in-app path — '//host' is protocol-relative, so it's excluded too. Router navigation, not
-    // window.location.href: a hard reload would blank the in-memory access token. A row older than
-    // 2026-10-03 that escaped the data migration may still say /?share=<id>; map it like the boot shim.
-    if (!n.url.startsWith('/') || n.url.startsWith('//')) return;
-    const legacy = n.url.startsWith('/?') ? shareRedirectPath(n.url.slice(1)) : null;
-    this.forceNavigate(legacy ?? n.url);
+    openAppPath(this.router, n.url);
   }
 
   relativeDate(iso: string): string {

@@ -5,6 +5,8 @@ import { of } from 'rxjs';
 import { AuthService } from './auth.service';
 import { authInterceptor } from './auth.interceptor';
 import { PushService } from '../push/push.service';
+import { Capacitor } from '@capacitor/core';
+import { TokenStore } from './token-store';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -280,4 +282,179 @@ describe('AuthService — account deletion (F90)', () => {
     http.expectOne(r => r.url.endsWith('/auth/register')).flush({ token: 't', user: { name: 'Ana', email: 'ana@mail.com' } });
     expect(service.returningUserWelcome()).toBe(false);
   });
+});
+
+describe('AuthService — app session (F28, native)', () => {
+  const USER = { name: 'Ana', email: 'ana@mail.com' };
+  let stored: string | null;
+  let store: { get: jest.Mock; set: jest.Mock; clear: jest.Mock };
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    stored = null;
+    store = {
+      // Promise.resolve, not async: fakeAsync can't flush native async functions.
+      get: jest.fn(() => Promise.resolve(stored)),
+      set: jest.fn((t: string) => { stored = t; return Promise.resolve(); }),
+      clear: jest.fn(() => { stored = null; return Promise.resolve(); }),
+    };
+  });
+  afterEach(() => { http.verify(); jest.restoreAllMocks(); });
+
+  function boot(platform = 'android'): AuthService {
+    jest.spyOn(Capacitor, 'getPlatform').mockReturnValue(platform);
+    TestBed.configureTestingModule({
+      providers: [
+        AuthService,
+        { provide: TokenStore, useValue: store },
+        provideHttpClient(withXhr(), withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    const service = TestBed.inject(AuthService);
+    http = TestBed.inject(HttpTestingController);
+    jest.spyOn(service as any, 'encryptPayload').mockReturnValue(of({ encryptedPayload: 'fake' }));
+    flushMicrotasks();
+    return service;
+  }
+  const refreshCall = () => http.expectOne(r => r.url.endsWith('/auth/refresh'));
+
+  it.each(['login', 'register'] as const)('%s stores the body refresh token and uses no cookie', fakeAsync((path: 'login' | 'register') => {
+    const service = boot();
+    (path === 'login' ? service.login('a@b.cl', 'pw', 'tok') : service.register('Ana', 'a@b.cl', 'pw', '123456')).subscribe();
+    const req = http.expectOne(r => r.url.endsWith(`/auth/${path}`));
+    expect(req.request.withCredentials).toBe(false);
+    expect(req.request.headers.get('X-Client')).toBe('app');
+    req.flush({ token: 'jwt', user: USER, refreshToken: 'r1' });
+    flushMicrotasks();
+    expect(stored).toBe('r1');
+    expect(service.token()).toBe('jwt');
+  }));
+
+  it.each([[window, 'online'], [document, 'visibilitychange']] as const)('an offline launch recovers the session on %s %s', fakeAsync((target: EventTarget, event: string) => {
+    stored = 'r1';
+    localStorage.setItem('tb_session_user', JSON.stringify(USER));
+    const service = boot();
+    refreshCall().error(new ProgressEvent('error'));
+    flushMicrotasks();
+    expect(service.isLoggedIn()).toBe(false);
+    target.dispatchEvent(new Event(event));
+    flushMicrotasks();
+    refreshCall().flush({ token: 'jwt2', user: USER, refreshToken: 'r2' });
+    flushMicrotasks();
+    expect(service.token()).toBe('jwt2');
+    target.dispatchEvent(new Event(event));   // signed in: nothing to do
+    flushMicrotasks();
+  }));
+
+  it('login still succeeds when secure storage rejects the write', fakeAsync(() => {
+    const service = boot();
+    store.set.mockRejectedValueOnce(new Error('osError'));
+    service.login('a@b.cl', 'pw', 'tok').subscribe();
+    http.expectOne(r => r.url.endsWith('/auth/login')).flush({ token: 'jwt', user: USER, refreshToken: 'r1' });
+    flushMicrotasks();
+    expect(service.token()).toBe('jwt');
+  }));
+
+  it('boot restores the session from the stored token alone (no marker) and keeps the rotated one', fakeAsync(() => {
+    stored = 'r1';
+    const service = boot();
+    const req = refreshCall();
+    expect(req.request.body).toEqual({ refreshToken: 'r1' });
+    expect(req.request.withCredentials).toBe(false);
+    req.flush({ token: 'jwt2', user: USER, refreshToken: 'r2' });
+    flushMicrotasks();
+    expect(stored).toBe('r2');
+    expect(service.isLoggedIn()).toBe(true);
+  }));
+
+  it('boot without a stored token sends nothing and drops a stale marker', fakeAsync(() => {
+    localStorage.setItem('tb_session_user', JSON.stringify(USER));
+    const service = boot();
+    http.expectNone(r => r.url.endsWith('/auth/refresh'));
+    expect(service.sessionMayExist()).toBe(false);
+  }));
+
+  it('two refreshes at once send one request', fakeAsync(() => {
+    const service = boot();
+    stored = 'r1';
+    const results: boolean[] = [];
+    service.refreshAccessToken().subscribe(r => results.push(r));
+    service.refreshAccessToken().subscribe(r => results.push(r));
+    flushMicrotasks();
+    refreshCall().flush({ token: 'jwt2', user: USER, refreshToken: 'r2' });
+    flushMicrotasks();
+    expect(results).toEqual([true, true]);
+    expect(stored).toBe('r2');
+  }));
+
+  it.each([0, 500])('a refresh that fails with status %i keeps the 30-day session', fakeAsync((status: number) => {
+    stored = 'r1';
+    localStorage.setItem('tb_session_user', JSON.stringify(USER));
+    const service = boot();
+    const req = refreshCall();
+    if (status) req.flush({}, { status, statusText: 'x' }); else req.error(new ProgressEvent('error'));
+    flushMicrotasks();
+    expect(stored).toBe('r1');
+    expect(service.sessionMayExist()).toBe(true);
+  }));
+
+  it('a 401 on refresh ends the session and clears the store', fakeAsync(() => {
+    stored = 'r1';
+    localStorage.setItem('tb_session_user', JSON.stringify(USER));
+    const service = boot();
+    refreshCall().flush({}, { status: 401, statusText: 'Unauthorized' });
+    flushMicrotasks();
+    expect(stored).toBeNull();
+    expect(service.sessionMayExist()).toBe(false);
+  }));
+
+  it('logout posts the stored token, then clears the store', fakeAsync(() => {
+    const service = boot();
+    jest.spyOn(TestBed.inject(PushService), 'disable').mockResolvedValue(undefined);
+    stored = 'r1';
+    service.setTokens('jwt', USER);
+    service.logout();
+    expect(service.token()).toBeNull();
+    flushMicrotasks();
+    const req = http.expectOne(r => r.url.endsWith('/auth/logout'));
+    expect(req.request.body).toEqual({ refreshToken: 'r1' });
+    expect(req.request.withCredentials).toBe(false);
+    // The route needs the JWT, which is already cleared by the time the stored token is read.
+    expect(req.request.headers.get('Authorization')).toBe('Bearer jwt');
+    req.flush({});
+    expect(stored).toBeNull();
+  }));
+
+  it('deleteAccount sends the stored token and clears the store', fakeAsync(() => {
+    const service = boot();
+    stored = 'r1';
+    service.setTokens('jwt', USER);
+    service.deleteAccount('pw', '123456').subscribe();
+    flushMicrotasks();
+    const req = http.expectOne(r => r.url.endsWith('/auth/delete-account'));
+    expect(req.request.body).toEqual({ encryptedPayload: 'fake', refreshToken: 'r1' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    flushMicrotasks();
+    expect(stored).toBeNull();
+    expect(service.token()).toBeNull();
+  }));
+
+  it('web: never sends X-Client or a body token, never stores one, and keeps the cookie', fakeAsync(() => {
+    const service = boot('web');
+    service.login('a@b.cl', 'pw', 'tok').subscribe();
+    const login = http.expectOne(r => r.url.endsWith('/auth/login'));
+    expect(login.request.withCredentials).toBe(true);
+    expect(login.request.headers.has('X-Client')).toBe(false);
+    login.flush({ token: 'jwt', user: USER, refreshToken: 'must-be-ignored' });
+    service.refreshAccessToken().subscribe();
+    const refresh = refreshCall();
+    expect(refresh.request.body).toEqual({});
+    expect(refresh.request.withCredentials).toBe(true);
+    refresh.flush({ token: 'jwt', user: USER });
+    expect(store.set).not.toHaveBeenCalled();
+    expect(store.get).not.toHaveBeenCalled();
+  }));
 });

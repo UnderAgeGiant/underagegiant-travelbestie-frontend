@@ -1,6 +1,8 @@
 import { Component, ElementRef, inject, signal, computed, effect, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { Capacitor } from '@capacitor/core';
+import { publicOrigin } from '../../../core/share/share-url.util';
 import { AuthModalService } from '../../../core/auth/auth-modal.service';
 import { TripService } from '../../trip/trip.service';
 import { KarmaService } from '../../../core/karma/karma.service';
@@ -51,7 +53,7 @@ export function loadTurnstileScript(): Promise<void> {
       </div>
     }
     @if (registerSuccessOpen()) {
-      <div style="position:fixed;inset:0;z-index:1000;background:rgba(15,10,30,0.72);display:flex;align-items:center;justify-content:center;padding:16px">
+      <div class="register-success" style="position:fixed;inset:0;z-index:1000;background:rgba(15,10,30,0.72);display:flex;align-items:center;justify-content:center;padding:16px">
         <div style="background:#fff;border-radius:24px;max-width:380px;width:100%;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.28)">
           <div style="background:linear-gradient(135deg,var(--mint),var(--sky));padding:40px 32px 32px;text-align:center">
             <div style="font-size:52px;margin-bottom:14px">🎉</div>
@@ -63,7 +65,7 @@ export function loadTurnstileScript(): Promise<void> {
             <p style="font-size:14px;color:var(--t2);line-height:1.7;margin:0 0 24px">
               Tu cuenta ha sido creada exitosamente. ¡Ya puedes empezar a planear tus aventuras y compartirlas con tus amigos!
             </p>
-            <button class="btn-pill btn-primary"
+            <button class="btn-pill btn-primary" data-back-close
                     style="width:100%;justify-content:center;font-size:14px"
                     (click)="dismissRegisterSuccess()">
               ¡Empezar a planear! ✈️
@@ -82,6 +84,7 @@ export function loadTurnstileScript(): Promise<void> {
                  : 'linear-gradient(135deg,var(--lav),var(--peach))'">
             <button type="button"
                     style="position:absolute;top:10px;right:12px;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:16px;line-height:1;padding:5px 8px;border-radius:8px;cursor:pointer;transition:background .12s"
+                    i18n-aria-label="@@buyKarma.closeAriaLabel" aria-label="Cerrar"
                     (click)="cancel()">✕</button>
             @if (loginMode() === 'reset') {
               <div class="modal-title" i18n="@@nav.resetTitle">Recuperar contraseña 🔑</div>
@@ -195,7 +198,7 @@ export function loadTurnstileScript(): Promise<void> {
                            [checked]="acceptTerms()"
                            (change)="acceptTerms.set($any($event.target).checked)" />
                     <span i18n="@@nav.acceptTermsLabel">
-                      Acepto los <a routerLink="/terms" target="_blank" (click)="$event.stopPropagation()">Términos de servicio</a> y la <a routerLink="/privacy" target="_blank" (click)="$event.stopPropagation()">Política de privacidad</a>.
+                      Acepto los <a routerLink="/terms" target="_blank" (click)="openLegal($event, '/terms')">Términos de servicio</a> y la <a routerLink="/privacy" target="_blank" (click)="openLegal($event, '/privacy')">Política de privacidad</a>.
                     </span>
                   </label>
                 </div>
@@ -739,6 +742,14 @@ export class AuthModalComponent {
   }
 
   /** ✕ / Cancelar: a visitor who gives up on signing in drops the F79 sign-up intent, so a later login elsewhere never acts on it. */
+  /** Web: the link's own new tab. The app has no tabs, so the page would replace the form: open the site in the browser. */
+  openLegal(event: MouseEvent, path: string): void {
+    event.stopPropagation(); // the link sits inside the checkbox's label
+    if (!Capacitor.isNativePlatform()) return;
+    event.preventDefault();
+    window.open(publicOrigin() + path, '_blank', 'noopener,noreferrer');
+  }
+
   cancel(): void {
     this.authModal.close();
     this.firstPlan.takeSignupIntent();

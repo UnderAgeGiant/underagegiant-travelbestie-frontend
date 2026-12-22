@@ -1,7 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
 @import 'flatpickr/dist/flatpickr.min.css';
 
+/* Safe areas: the notch and gesture bar in the app (index.app.html sets viewport-fit=cover); 0 in a browser. */
 :root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --nav-h: calc(72px + var(--sat));
   --cream: oklch(98% .01 80);
   --lav: oklch(88% .06 290);
   --lav-d: oklch(55% .16 290);
@@ -83,12 +87,12 @@ input, select, textarea { font-family: 'DM Sans', sans-serif; }
 .form-textarea:focus { border-color: var(--lav-d); background: #fff; }
 .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--t3); font-size: 11px; font-weight: 500; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-.layout { display: flex; height: calc(100vh - 72px); margin-top: 72px; overflow: hidden; }
+.layout { display: flex; height: calc(100vh - var(--nav-h)); margin-top: var(--nav-h); overflow: hidden; }
 
 /* NAV */
 /* custom element hosts default to inline — block needed so sticky nav-m-bar height counts in flow */
 app-nav { display: block; }
-.nav { position: fixed; inset: 0 0 auto; height: 72px; z-index: 200; background: oklch(99% .008 80/.96); backdrop-filter: blur(18px); border-bottom: 1.5px solid var(--border); display: flex; align-items: center; gap: 0; padding: 0 20px; }
+.nav { position: fixed; inset: 0 0 auto; height: var(--nav-h); z-index: 200; background: oklch(99% .008 80/.96); backdrop-filter: blur(18px); border-bottom: 1.5px solid var(--border); display: flex; align-items: center; gap: 0; padding: var(--sat) 20px 0; }
 .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 500; color: var(--lav-d); letter-spacing: -.5px; cursor: pointer; white-space: nowrap; margin-right: 16px; user-select: none; }
 .nav-logo em { font-style: italic; color: var(--peach-d); }
 .nav-search-wrap { flex: 1; max-width: 440px; position: relative; }
@@ -489,7 +493,7 @@ app-nav { display: block; }
 .av-opt.sel { border-color: var(--t1); transform: scale(1.12); }
 
 /* TOAST */
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--t1); color: #fff; border-radius: 99px; padding: 10px 20px; font-size: 13px; font-weight: 500; z-index: 700; box-shadow: var(--sh-md); display: flex; align-items: center; gap: 7px; white-space: nowrap; animation: fadeUp .28s ease both; max-width: calc(100vw - 32px); box-sizing: border-box; }
+.toast { position: fixed; bottom: calc(20px + var(--sab)); left: 50%; transform: translateX(-50%); background: var(--t1); color: #fff; border-radius: 99px; padding: 10px 20px; font-size: 13px; font-weight: 500; z-index: 700; box-shadow: var(--sh-md); display: flex; align-items: center; gap: 7px; white-space: nowrap; animation: fadeUp .28s ease both; max-width: calc(100vw - 32px); box-sizing: border-box; }
 @media (max-width: 768px) {
   /* Long messages (e.g. the "added to itinerary" toast) no longer fit on one
      nowrap line at mobile widths — the centered pill would overflow past the
@@ -571,7 +575,7 @@ app-nav { display: block; }
      <app-nav> above it. Desktop's .nav is position:fixed (72px tall) so it reserves no flow
      space — offset .prof-bar down to clear it. Mobile's .nav-m-bar is in-flow (sticky), so it
      already pushes .prof-bar down on its own; zero the offset there. */
-  margin-top: 72px;
+  margin-top: var(--nav-h);
 }
 @media (max-width: 768px) {
   .prof-bar { margin-top: 0; }
@@ -719,12 +723,13 @@ app-nav { display: block; }
 @media (max-width: 768px) {
   /* Allow the page to scroll vertically */
   html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
+  body { padding-bottom: var(--sab); }
 
   /* ── Forms: 16px min font-size prevents iOS/Android auto-zoom-on-focus ── */
   .form-input, .form-textarea { font-size: 16px; }
 
   /* ── Nav: logo + auth only ── */
-  .nav { padding: 0 14px; gap: 0; height: 58px; }
+  .nav { padding: var(--sat) 14px 0; gap: 0; height: calc(58px + var(--sat)); }
   .nav-logo { margin-right: auto; font-size: 28px; }
   .nav-search-wrap { display: none; }
   .nav-right { padding-left: 0; }
@@ -1215,8 +1220,8 @@ app-nav { display: block; }
 
 /* ── Landing page — scroll container ───────────────────────────────────── */
 .landing-scroll {
-  height: calc(100vh - 72px);
-  margin-top: 72px;
+  height: calc(100vh - var(--nav-h));
+  margin-top: var(--nav-h);
   overflow-y: scroll;
   overflow-x: hidden;
   /* proximity, not mandatory: S5 (.landing-about-full) is the trailing section and is
@@ -1246,8 +1251,8 @@ app-nav { display: block; }
 .landing-snap-child {
   display: block; /* custom element hosts default to inline — must force block for height to apply */
   scroll-snap-align: start;
-  height: calc(100vh - 72px);
-  min-height: calc(100vh - 72px);
+  height: calc(100vh - var(--nav-h));
+  min-height: calc(100vh - var(--nav-h));
   position: relative;
   overflow: hidden;
 }
@@ -1280,7 +1285,7 @@ app-nav { display: block; }
    content in either direction. ──────────────────────────────────────── */
 .landing-about-full {
   height: auto;
-  min-height: calc(100vh - 72px);
+  min-height: calc(100vh - var(--nav-h));
   overflow: visible;
 }
 @media (max-width: 768px) {
@@ -1297,7 +1302,7 @@ app-nav { display: block; }
 .landing-feed { display: block; position: relative; background: oklch(14% .04 290); color: #fff; }
 .feed-item {
   display: block; position: relative; overflow: hidden;
-  height: calc(100vh - 72px); min-height: calc(100vh - 72px);
+  height: calc(100vh - var(--nav-h)); min-height: calc(100vh - var(--nav-h));
   scroll-snap-align: start;
   /* Feedback F5 (2026-09-20) — a thin separating line between consecutive plans. Safe to
      add without touching the fixed-height contract above: the global border-box reset
@@ -1347,7 +1352,7 @@ app-nav { display: block; }
   padding: clamp(150px, 22vh, 210px) 0 110px; box-sizing: border-box;
   --lav: oklch(24% .05 290); --lav-d: oklch(64% .13 290); --cream: transparent;
 }
-.feed-map app-trip-map { width: min(92vw, 1200px, calc((100vh - 72px - 320px) * 2)); }
+.feed-map app-trip-map { width: min(92vw, 1200px, calc((100vh - var(--nav-h) - 320px) * 2)); }
 /* profile cards are shorter and their titles smaller: less room reserved above the map */
 .feed-card-frame .feed-map { padding-top: 120px; }
 .feed-map .trip-map { background: transparent; border-radius: 0; }
@@ -1446,7 +1451,7 @@ app-nav { display: block; }
 .feed-retry { min-height: 44px; padding: 0 20px; border-radius: 99px; cursor: pointer; color: #fff; font: inherit; font-weight: 600; background: oklch(100% 0 0/.16); border: 1px solid oklch(100% 0 0/.32); }
 .feed-retry:hover { background: oklch(100% 0 0/.28); }
 .feed-back-top {
-  position: fixed; z-index: 60; top: 88px; right: 20px; width: 44px; height: 44px; border-radius: 50%;
+  position: fixed; z-index: 60; top: calc(88px + var(--sat)); right: 20px; width: 44px; height: 44px; border-radius: 50%;
   display: grid; place-items: center; cursor: pointer; color: #fff;
   background: oklch(20% .05 290 / .72); border: 1px solid oklch(100% 0 0/.3); backdrop-filter: blur(10px);
   box-shadow: 0 6px 20px oklch(0% 0 0/.35); animation: fadeUp .3s ease both;
@@ -2669,7 +2674,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
 /* ───────── Mobile nav bar + drawer ───────── */
 .nav-m-bar {
   display: flex; align-items: center; gap: 10px;
-  padding: 10px 14px; background: #fff;
+  padding: calc(10px + var(--sat)) 14px 10px; background: #fff;
   border-bottom: 1px solid var(--border);
   position: sticky; top: 0; z-index: 50;
 }
@@ -2716,12 +2721,12 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 951;
   width: min(86vw, 360px); background: #fff;
   box-shadow: var(--sh-lg); overflow-y: auto;
-  padding: 0 12px 24px;
+  padding: 0 12px calc(24px + var(--sab));
   animation: slideInRight .2s ease;
 }
 .nav-m-drawer-head {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 14px 4px; font-size: 15px; font-weight: 800; color: var(--t1);
+  padding: calc(14px + var(--sat)) 4px 14px; font-size: 15px; font-weight: 800; color: var(--t1);
   position: sticky; top: 0; background: #fff; z-index: 1;
 }
 .nav-m-section { margin-bottom: 12px; }
@@ -2772,7 +2777,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   animation: fadeIn .18s ease both;
 }
 .csc-close {
-  position: absolute; top: 20px; right: 20px; z-index: 2;
+  position: absolute; top: calc(20px + var(--sat)); right: 20px; z-index: 2;
   width: 38px; height: 38px; border-radius: 50%;
   background: #fff; border: 2.5px solid var(--t1); color: var(--t1);
   display: flex; align-items: center; justify-content: center;
@@ -2926,7 +2931,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   position: relative;
   flex: 1; min-height: 0;
   overflow-y: auto;
-  padding: 4px 14px 24px;
+  padding: 4px 14px calc(24px + var(--sab));
 }
 /* Anchored to the sheet's own top-right corner (not the viewport, like the old fullscreen
    modal used) — position:fixed with a viewport offset would float disconnected from the
@@ -3062,7 +3067,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
 /* Mobile override — must stay after the default .notif-panel rules (cascade rule
    documented in CLAUDE.md): fixed full-width panel so it doesn't overflow. */
 @media (max-width: 768px) {
-  .notif-panel { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; }
+  .notif-panel { position: fixed; top: calc(64px + var(--sat)); left: 12px; right: 12px; width: auto; }
 }
 
 /* ── Plan slideshow (fullscreen presentation mode) ──────────────────────── */
@@ -3091,7 +3096,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.65) 100%);
 }
 .ps-close {
-  position: absolute; top: 20px; right: 20px; z-index: 3;
+  position: absolute; top: calc(20px + var(--sat)); right: 20px; z-index: 3;
   width: 40px; height: 40px; border-radius: 50%;
   background: oklch(100% 0 0/.15); backdrop-filter: blur(8px);
   border: 1px solid oklch(100% 0 0/.3); color: #fff; font-size: 16px;
@@ -3150,10 +3155,10 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   color: #fff; font-size: 16px; opacity: .7;
 }
 @media (max-width: 768px) {
-  .ps-caption { padding: 24px 24px 32px; }
+  .ps-caption { padding: 24px 24px calc(32px + var(--sab)); }
   .ps-caption-name { font-size: 36px; }
   .ps-caption-desc { font-size: 13px; -webkit-line-clamp: 2; }
-  .ps-dots { right: 24px; bottom: 24px; }
+  .ps-dots { right: 24px; bottom: calc(24px + var(--sab)); }
   .ps-arrows { left: 8px; right: 8px; }
   .ps-arrow { width: 40px; height: 40px; font-size: 18px; }
 }
@@ -3164,7 +3169,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
-  margin-top: 72px;
+  margin-top: var(--nav-h);
 }
 @media (max-width: 768px) {
   .about-page { margin-top: 0; }
@@ -3299,7 +3304,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
-  margin-top: 72px;
+  margin-top: var(--nav-h);
 }
 @media (max-width: 768px) {
   .legal-page { margin-top: 0; }
@@ -3341,7 +3346,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
 
 /* ── Companion mascot: periodic "Asistente Miel" nudges (Feature 54) ── */
 .companion-mascot {
-  position: fixed; right: 20px; bottom: 20px; z-index: 500;
+  position: fixed; right: 20px; bottom: calc(20px + var(--sab)); z-index: 500;
   display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
   max-width: min(340px, calc(100vw - 40px));
 }
@@ -3350,14 +3355,14 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
    bottom-right position. Left-anchored so it sits near StopListComponent's
    "Guardar viaje" button, which lives at the bottom of the left-docked .left-panel. */
 .travel-docs-reminder {
-  left: 20px; right: auto; bottom: 120px;
+  left: 20px; right: auto; bottom: calc(120px + var(--sab));
   align-items: flex-start;
 }
 /* Full-width strip the sniffing dog roams across, bottom-anchored. pointer-events:none
    so the roaming dog never blocks clicks/taps on the page content behind it — the
    sniffing state has no interactive elements of its own. */
 .companion-roam {
-  position: fixed; left: 0; right: 0; bottom: 4px; z-index: 500;
+  position: fixed; left: 0; right: 0; bottom: calc(4px + var(--sab)); z-index: 500;
   height: 130px;
   pointer-events: none;
 }
@@ -3865,7 +3870,7 @@ tb-landing-ranking { display: block; }
   .guides-chips { flex-wrap: nowrap; overflow-x: auto; margin: 20px -16px 0; padding: 0 16px 4px; scrollbar-width: none; }
   .guides-chip { flex: none; }
   .guides-main { padding: 28px 16px 56px; gap: 40px; }
-  .guides-continent { scroll-margin-top: 72px; }
+  .guides-continent { scroll-margin-top: var(--nav-h); }
   .guides-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .guides-card { border-radius: 16px; }
   .guides-card-name { font-size: 20px; padding: 36px 12px 10px; }

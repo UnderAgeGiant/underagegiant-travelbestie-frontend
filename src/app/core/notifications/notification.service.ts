@@ -1,9 +1,11 @@
-import { DestroyRef, Injectable, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, NgZone, effect, inject, signal, untracked } from '@angular/core';
 import { ApiService } from '../api/api.service';
 import { AuthService } from '../auth/auth.service';
 import { TrophyCelebrationService } from '../trophies/trophy-celebration.service';
 import { AppNotification } from '../models/notification.model';
 import { PushService } from '../push/push.service';
+import { PlatformService } from '../platform/platform.service';
+import { App } from '@capacitor/app';
 
 const SHAKE_MS = 900;   // matches the notif-shake CSS animation duration
 
@@ -37,13 +39,21 @@ export class NotificationService {
       });
     }, { allowSignalWrites: true });
 
-    const onVisibility = () => { if (!document.hidden && this.auth.isLoggedIn()) this.refreshStatus(); };
+    const refresh = () => { if (this.auth.isLoggedIn()) this.refreshStatus(); };
+    const destroyRef = inject(DestroyRef);
+    const sub = this.push.received$.subscribe(refresh);
+    destroyRef.onDestroy(() => sub.unsubscribe());
+
+    // The app uses its own resume event instead of visibilitychange, so one return means one call.
+    if (inject(PlatformService).isNative) {
+      const zone = inject(NgZone);   // plugin callbacks arrive outside the zone
+      const handle = App.addListener('resume', () => zone.run(refresh));
+      destroyRef.onDestroy(() => void handle.then(h => h.remove()));
+      return;
+    }
+    const onVisibility = () => { if (!document.hidden) refresh(); };
     document.addEventListener('visibilitychange', onVisibility);
-    const sub = this.push.received$.subscribe(() => { if (this.auth.isLoggedIn()) this.refreshStatus(); });
-    inject(DestroyRef).onDestroy(() => {
-      document.removeEventListener('visibilitychange', onVisibility);
-      sub.unsubscribe();
-    });
+    destroyRef.onDestroy(() => document.removeEventListener('visibilitychange', onVisibility));
   }
 
   /** Unread count + mute flag. Shakes the bell on a count increase. */

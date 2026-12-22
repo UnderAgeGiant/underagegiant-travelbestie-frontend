@@ -8,6 +8,12 @@ import { AuthService } from '../auth/auth.service';
 import { TrophyCelebrationService } from '../trophies/trophy-celebration.service';
 import { environment } from '../../../environments/environment';
 import { PushService } from '../push/push.service';
+import { Capacitor } from '@capacitor/core';
+
+let resume: (() => void) | undefined;
+jest.mock('@capacitor/app', () => ({
+  App: { addListener: (name: string, cb: () => void) => { if (name === 'resume') resume = cb; return Promise.resolve({ remove: () => { resume = undefined; } }); } },
+}));
 
 describe('NotificationService', () => {
   let httpMock: HttpTestingController;
@@ -166,6 +172,27 @@ describe('NotificationService — push-driven refresh, no poll (F28)', () => {
     expect(reqs).toHaveLength(1);
     reqs[0].flush({ count: 1, muted: false });
   });
+
+  it('app: refreshes when the app returns to the foreground', () => {
+    TestBed.resetTestingModule();
+    const platform = jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { isLoggedIn: loggedIn } },
+        { provide: PushService, useValue: { received$, resync } },
+      ],
+    });
+    httpMock = TestBed.inject(HttpTestingController);
+    TestBed.inject(NotificationService);
+    login();
+    resume!();
+    expect(statusRequests()).toHaveLength(1);
+    platform.mockRestore();
+  });
+
+  it('web: registers no app listener', () => expect(resume).toBeUndefined());
 
   it('ignores visibility and push while logged out', () => {
     document.dispatchEvent(new Event('visibilitychange'));
