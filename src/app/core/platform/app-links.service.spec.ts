@@ -48,6 +48,12 @@ describe('AppLinksService', () => {
     expect(inZone).toBe(true);
   });
 
+  it('an old ?share= link opens the shared plan', () => {
+    start('android', true);
+    open!({ url: 'https://tripilove.com/?share=abc' });
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/shared/abc');
+  });
+
   it.each(['https://evil.com/shared/abc', 'http://tripilove.com/shared/abc', 'https://tripilove.com.evil.com/shared/a', 'not a url'])('ignores %s', (url) => {
     start('android', true);
     open!({ url });
