@@ -29,3 +29,7 @@ jobs:
       - run: npm test -- --ci
       - run: npm run test:scripts
       - run: npm run build
+      # Unsigned app bundle + `cap sync`. No secrets: the URL only has to exist for the build.
+      - run: npm run build:app
+        env:
+          BACKEND_API_URL: https://api.example.com

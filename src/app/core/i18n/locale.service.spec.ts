@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LOCALE_ID } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { Capacitor } from '@capacitor/core';
 import { LocaleService } from './locale.service';
 
 function makeService(currentLocale: string, documentOverride?: unknown): LocaleService {
@@ -40,6 +41,19 @@ describe('LocaleService', () => {
     expect(document.cookie).toContain('tb_locale=en-US');
     expect(localStorage.getItem('tb_plan_user@x.cl')).toBe('{"stops":[]}');
     expect(localStorage.getItem('tb_session_user')).toBe('{"name":"Ana"}');
+  });
+
+  it('in the app, also stores the locale where the boot script reads it (iOS drops capacitor:// cookies)', () => {
+    localStorage.removeItem('tb_locale');
+    makeService('es-CL').persist('en-US');
+    expect(localStorage.getItem('tb_locale')).toBeNull();
+
+    TestBed.resetTestingModule();
+    const platform = jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+    makeService('es-CL').persist('en-US');
+    expect(localStorage.getItem('tb_locale')).toBe('en-US');
+    platform.mockRestore();
+    localStorage.removeItem('tb_locale');
   });
 
   it('switchTo is a no-op for the current locale, otherwise persists + reloads the current URL', () => {

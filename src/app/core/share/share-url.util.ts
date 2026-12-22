@@ -1,3 +1,9 @@
+import { Capacitor } from '@capacitor/core';
+import { environment } from '../../../environments/environment';
+
+/** The site a shared link points to. The app is served from https://localhost, which opens nothing for anyone else. */
+export const publicOrigin = (): string => (Capacitor.isNativePlatform() ? environment.siteUrl : window.location.origin);
+
 /**
  * Builds a real, absolute shareable URL — for clipboard, WhatsApp, and the
  * native OS share sheet, none of which understand an Angular Router UrlTree.
@@ -7,7 +13,7 @@
  * core/routing/share-redirect.util.ts — for links generated before this
  * change, so don't remove that shim even though new links skip it.
  */
-export function buildShareLink(shareId: string, origin: string = window.location.origin): string {
+export function buildShareLink(shareId: string, origin: string = publicOrigin()): string {
   return `${origin}/shared/${shareId}`;
 }
 
@@ -26,7 +32,7 @@ const otherMessage = () => $localize`:@@share.messageOther:✨ ¡Mira este viaje
 /** The share text: the owner’s own trip, or someone else’s shared trip (no authorship claim). */
 export const shareMessage = (own: boolean): string => (own ? ownMessage() : otherMessage());
 
-export function buildWhatsappUrl(tripName: string, shareId: string, origin: string = window.location.origin, prefix?: string, refCode: string | null = null): string {
+export function buildWhatsappUrl(tripName: string, shareId: string, origin: string = publicOrigin(), prefix?: string, refCode: string | null = null): string {
   const link = withReferral(buildShareLink(shareId, origin), refCode, 'shared_plan');
   const intro = prefix ?? ownMessage();
   // Link sits alone on its own line so WhatsApp auto-detects it as a clickable URL.

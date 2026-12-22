@@ -36,6 +36,8 @@ import { isPersonal, personalAttraction, resolvePlannedAttraction } from '../../
 import { activityMeta } from '../../../core/models/personal-activity.model';
 import { PersonalActivityModalService } from '../../destination/personal-activity/personal-activity-modal.service';
 import { getWeatherCodeMeta } from '../../../core/models/weather.model';
+import { ToastService } from '../../../core/ui/toast.service';
+import { saveFile } from '../../../core/platform/save-file.util';
 import { AttractionsLoadErrorComponent } from '../../../shared/attractions-load-error/attractions-load-error.component';
 
 // ── Grid constants (from landing-preview.html) ──────────────────────────────
@@ -332,6 +334,7 @@ export class DayTimelineComponent {
   protected readonly trip   = inject(TripService);
   protected readonly device = inject(DeviceService);
   private  readonly api     = inject(ApiService);
+  private readonly toast = inject(ToastService);
   private  readonly karmaModal = inject(KarmaModalService);
   private  readonly locale     = inject(LocaleService);
   private  readonly auth       = inject(AuthService);
@@ -822,10 +825,8 @@ export class DayTimelineComponent {
     if (stops.some(s => attractionsStatus(s.cityId) === 'error')) { this.exporting.set(false); return; }
     this.api.exportItinerary(planId, this.exportBody(stops)).subscribe({
       next: blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = 'itinerario.xlsx'; a.click();
-        URL.revokeObjectURL(url);
+        saveFile(blob, 'itinerario.xlsx')
+          .catch(() => this.toast.show($localize`:@@myTrips.itineraryDownloadError:Error al descargar el itinerario`));
         this.exporting.set(false);
       },
       error: err => { this.exporting.set(false); this.karmaModal.handleKarmaError(err); },

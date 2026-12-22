@@ -36,7 +36,7 @@ const SWIPE_THRESHOLD_PX = 50;
     .lb-topbar {
       position: absolute; top: 0; left: 0; right: 0; z-index: 3;
       display: flex; align-items: center; justify-content: flex-end;
-      padding: 18px 20px;
+      padding: calc(18px + var(--sat)) 20px 18px;
     }
     .lb-counter {
       margin-right: auto;

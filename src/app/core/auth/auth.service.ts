@@ -8,6 +8,8 @@ import { markGiftSession } from '../first-plan/first-plan-session';
 import { clearPendingReferral, readPendingReferral } from '../referral/pending-referral';
 import type { Place } from '../models/trip.model';
 import { PushService } from '../push/push.service';
+import { PlatformService } from '../platform/platform.service';
+import { TokenStore } from './token-store';
 
 export interface AuthUser {
   name: string;
@@ -22,11 +24,17 @@ export interface AuthUser {
 
 const SESSION_KEY = 'tb_session_user';
 
+/** `refreshToken` is in the body only for app requests (`X-Client: app`, contract §1.2/1.3/1.6). */
+interface SessionResponse { token: string; user: AuthUser; refreshToken?: string }
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly anonymousId = inject(AnonymousIdService);
   private readonly injector = inject(Injector);
+  private readonly tokenStore = inject(TokenStore);
+  /** The app has no refresh cookie: it keeps a 30-day token in TokenStore and sends it in the body. */
+  private readonly native = inject(PlatformService).isNative;
 
   // Access token lives in memory only — XSS cannot steal it.
   private _token = signal<string | null>(null);
@@ -65,8 +73,15 @@ export class AuthService {
     // dependency) because the singleton isn't finished constructing yet. Deferring past
     // the current tick lets construction finish first, so the interceptor's inject()
     // resolves against the now-fully-registered instance.
-    if (localStorage.getItem(SESSION_KEY)) {
+    // In the app the stored token decides, not the marker (refreshAccessToken() stops when there is none).
+    if (this.native || localStorage.getItem(SESSION_KEY)) {
       queueMicrotask(() => this.refreshAccessToken().subscribe());
+    }
+    if (this.native) {
+      // An offline launch keeps the session but has no JWT: get one when the phone is back online or the app is reopened.
+      const recover = () => { if (!document.hidden && this.sessionMayExist()) this.refreshAccessToken().subscribe(); };
+      window.addEventListener('online', recover);
+      document.addEventListener('visibilitychange', recover);
     }
   }
 
@@ -76,10 +91,11 @@ export class AuthService {
       return of(this.mockSession(email.split('@')[0], email));
     }
     return from(this.encryptPayload({ email, password })).pipe(
-      switchMap(body => this.http.post<{ token: string; user: AuthUser }>(
+      switchMap(body => this.http.post<SessionResponse>(
         `${environment.apiUrl}/auth/login`, { ...body, turnstileToken },
-        { withCredentials: true, headers: this.anonymousIdHeaders() },
+        { withCredentials: !this.native, headers: this.anonymousIdHeaders() },
       )),
+      switchMap(res => this.keepRefreshToken(res)),
       tap(res => this.setTokens(res.token, res.user)),
       catchError((err: unknown) => {
         const code = err instanceof HttpErrorResponse ? (err.error?.code ?? 'UNKNOWN') : 'UNKNOWN';
@@ -97,10 +113,11 @@ export class AuthService {
     const ref = readPendingReferral();
     const referral = ref ? { referralCode: ref.code, referralChannel: ref.channel } : {};
     return from(this.encryptPayload({ name, email, password, otp })).pipe(
-      switchMap(body => this.http.post<{ token: string; user: AuthUser; returningUser?: boolean }>(
+      switchMap(body => this.http.post<SessionResponse & { returningUser?: boolean }>(
         `${environment.apiUrl}/auth/register`, { ...body, ...referral },
-        { withCredentials: true, headers: this.anonymousIdHeaders() },
+        { withCredentials: !this.native, headers: this.anonymousIdHeaders() },
       )),
+      switchMap(res => this.keepRefreshToken(res)),
       tap(res => {
         this.setTokens(res.token, res.user);
         clearPendingReferral();
@@ -174,8 +191,9 @@ export class AuthService {
       return of(undefined);
     }
     return from(this.encryptPayload({ currentPassword, otp })).pipe(
-      switchMap(body => this.http.post<void>(`${environment.apiUrl}/auth/delete-account`, body, { withCredentials: true })),
-      map(() => this.clearTokens()),
+      switchMap(body => this.withStoredToken(body)),
+      switchMap(body => this.http.post<void>(`${environment.apiUrl}/auth/delete-account`, body, { withCredentials: !this.native })),
+      map(() => { this.clearTokens(); this.forgetStoredToken(); }),
       catchError((err: unknown) => throwError(() => this.serverError(err))),
     );
   }
@@ -198,7 +216,7 @@ export class AuthService {
     );
   }
 
-  /** Silently rotate the refresh token (HttpOnly cookie) and restore the in-memory access token. */
+  /** Silently rotate the refresh token (HttpOnly cookie; TokenStore in the app) and restore the in-memory access token. */
   refreshAccessToken(): Observable<boolean> {
     if (this._refreshInFlight) return this._refreshInFlight;
 
@@ -209,12 +227,22 @@ export class AuthService {
       return of(true);
     }
 
-    this._refreshInFlight = this.http.post<{ token: string; user: AuthUser }>(
-      `${environment.apiUrl}/auth/refresh`, {}, { withCredentials: true, headers: this.anonymousIdHeaders() },
-    ).pipe(
+    this._refreshInFlight = this.withStoredToken({}).pipe(
+      switchMap(body => this.native && !body.refreshToken
+        ? throwError(() => new Error('NO_STORED_TOKEN'))
+        : this.http.post<SessionResponse>(
+            `${environment.apiUrl}/auth/refresh`, body, { withCredentials: !this.native, headers: this.anonymousIdHeaders() },
+          )),
+      switchMap(res => this.keepRefreshToken(res)),
       tap(res => this.setTokens(res.token, res.user)),
       map(() => true),
-      catchError(() => { this.clearTokens(); return of(false); }),
+      catchError((err: unknown) => {
+        // In the app only the server's 401 ends a 30-day session; offline or a 5xx keeps it for the next try.
+        if (this.native && err instanceof HttpErrorResponse && err.status !== 401) return of(false);
+        this.clearTokens();
+        if (err instanceof HttpErrorResponse) this.forgetStoredToken();
+        return of(false);
+      }),
       finalize(() => { this._refreshInFlight = null; }),
       shareReplay(1),
     );
@@ -235,8 +263,13 @@ export class AuthService {
     // Looked up lazily: PushService → ApiService must never be built during AuthService's construction (NG0200).
     void this.injector.get(PushService).disable();
     if (!environment.useMocks && localStorage.getItem(SESSION_KEY)) {
-      // Fire-and-forget — the backend reads + clears the cookie; we don't block the UI.
-      this.http.post(`${environment.apiUrl}/auth/logout`, {}, { withCredentials: true }).subscribe();
+      // The app reads the stored token asynchronously, after clearTokens() below: keep the JWT the route requires.
+      const headers: Record<string, string> = this.native && this._token() ? { Authorization: `Bearer ${this._token()}` } : {};
+      // Fire-and-forget — the backend revokes the cookie's (app: the body's) token; we don't block the UI.
+      this.withStoredToken({}).pipe(
+        tap(() => this.forgetStoredToken()),
+        switchMap(body => this.http.post(`${environment.apiUrl}/auth/logout`, body, { withCredentials: !this.native, headers })),
+      ).subscribe();
     }
     this.clearTokens();
   }
@@ -270,6 +303,22 @@ export class AuthService {
   }
 
   // ── Private helpers ──────────────────────────────────────────────────────
+
+  /** App: adds the stored refresh token to a request body. Web: the body as is (the cookie carries it). */
+  private withStoredToken<T extends object>(body: T): Observable<T & { refreshToken?: string }> {
+    if (!this.native) return of(body);
+    return from(this.tokenStore.get()).pipe(map(refreshToken => (refreshToken ? { ...body, refreshToken } : body)));
+  }
+
+  /** App: waits until the new refresh token is stored. A failed write only costs the next launch's auto-login. */
+  private keepRefreshToken<T extends SessionResponse>(res: T): Observable<T> {
+    if (!this.native || !res.refreshToken) return of(res);
+    return from(this.tokenStore.set(res.refreshToken).catch(() => undefined)).pipe(map(() => res));
+  }
+
+  private forgetStoredToken(): void {
+    if (this.native) void this.tokenStore.clear().catch(() => undefined);
+  }
 
   /** Schedule a silent refresh 60 s before the JWT's exp claim. */
   private scheduleProactiveRefresh(token: string): void {

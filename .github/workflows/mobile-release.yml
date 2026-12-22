@@ -1,0 +1,110 @@
+name: Mobile release
+
+# Signed builds: Android to the Play internal track, iOS to TestFlight. Steps: docs/RUNBOOK.md "Mobile releases".
+# Never add pull_request here: these jobs hold the signing keys.
+on:
+  push:
+    tags: ['app-v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and sign, but upload nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+  DRY_RUN: ${{ inputs.dry_run || false }}
+
+jobs:
+  android:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: npm ci
+      - name: Build the web app
+        env: &web-env
+          BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }}
+          BACKEND_RSA_PUBLIC_KEY: ${{ secrets.BACKEND_RSA_PUBLIC_KEY }}
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
+        run: &web-build |
+          # patch-env only warns about these two; without them nobody can log in.
+          : "${BACKEND_RSA_PUBLIC_KEY:?missing secret}" "${TURNSTILE_SITE_KEY:?missing secret}"
+          npm run build:app
+      - name: Write the secret files
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          : "${GOOGLE_SERVICES_JSON_B64:?missing secret}" "${ANDROID_KEYSTORE_B64:?missing secret}"
+          echo "$GOOGLE_SERVICES_JSON_B64" | base64 -d > android/app/google-services.json
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play.json"
+      - name: Build, sign and upload
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_PATH: ${{ runner.temp }}/play.json
+        run: bundle exec fastlane android release
+
+  ios:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: macos-latest # macOS 26: Capacitor 8 needs Xcode 26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: npm ci
+      - name: Build the web app
+        env: *web-env
+        run: *web-build
+      - name: Write the secret files
+        env:
+          IOS_GOOGLE_SERVICE_PLIST_B64: ${{ secrets.IOS_GOOGLE_SERVICE_PLIST_B64 }}
+          IOS_CERT_P12_B64: ${{ secrets.IOS_CERT_P12_B64 }}
+          IOS_PROFILE_B64: ${{ secrets.IOS_PROFILE_B64 }}
+          APP_STORE_CONNECT_API_KEY_JSON: ${{ secrets.APP_STORE_CONNECT_API_KEY_JSON }}
+        run: |
+          : "${IOS_GOOGLE_SERVICE_PLIST_B64:?missing secret}" "${IOS_CERT_P12_B64:?missing secret}" "${IOS_PROFILE_B64:?missing secret}"
+          echo "$IOS_GOOGLE_SERVICE_PLIST_B64" | base64 -d > ios/App/App/GoogleService-Info.plist
+          echo "$IOS_CERT_P12_B64" | base64 -d > "$RUNNER_TEMP/cert.p12"
+          echo "$IOS_PROFILE_B64" | base64 -d > "$RUNNER_TEMP/app.mobileprovision"
+          printf '%s' "$APP_STORE_CONNECT_API_KEY_JSON" > "$RUNNER_TEMP/asc.json"
+      - name: Build, sign and upload
+        env:
+          IOS_CERT_PATH: ${{ runner.temp }}/cert.p12
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          IOS_PROFILE_PATH: ${{ runner.temp }}/app.mobileprovision
+          APP_STORE_CONNECT_API_KEY_PATH: ${{ runner.temp }}/asc.json
+        run: bundle exec fastlane ios release

@@ -1,0 +1,53 @@
+# Run by .github/workflows/mobile-release.yml, which builds the web app and writes the secret files first.
+# DRY_RUN=true builds and signs but uploads nothing.
+def dry_run?
+  ENV["DRY_RUN"] == "true"
+end
+
+platform :android do
+  desc "Signed bundle to the Play internal track"
+  lane :release do
+    gradle(project_dir: "android", task: "bundle", build_type: "Release")
+    next UI.success("Dry run: not uploaded") if dry_run?
+    upload_to_play_store(
+      track: "internal",
+      aab: "android/app/build/outputs/bundle/release/app-release.aab",
+      json_key: ENV.fetch("PLAY_SERVICE_ACCOUNT_PATH"),
+      skip_upload_metadata: true, skip_upload_changelogs: true, skip_upload_images: true, skip_upload_screenshots: true
+    )
+  end
+end
+
+platform :ios do
+  desc "Signed build to TestFlight"
+  lane :release do
+    setup_ci # temporary keychain
+    import_certificate(
+      certificate_path: ENV.fetch("IOS_CERT_PATH"),
+      certificate_password: ENV.fetch("IOS_CERT_PASSWORD"),
+      keychain_name: ENV.fetch("MATCH_KEYCHAIN_NAME"),
+      keychain_password: ENV.fetch("MATCH_KEYCHAIN_PASSWORD")
+    )
+    profile_path = ENV.fetch("IOS_PROFILE_PATH")
+    install_provisioning_profile(path: profile_path)
+    profile = FastlaneCore::ProvisioningProfile.parse(profile_path)
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: "ios/App/App.xcodeproj",
+      targets: ["App"],
+      team_id: profile["TeamIdentifier"].first,
+      code_sign_identity: "Apple Distribution",
+      profile_name: profile["Name"]
+    )
+    build_app(
+      project: "ios/App/App.xcodeproj",
+      scheme: "App",
+      configuration: "Release",
+      export_method: "app-store",
+      export_options: { provisioningProfiles: { "com.tripilove.app" => profile["Name"] } },
+      output_directory: "ios/build"
+    )
+    next UI.success("Dry run: not uploaded") if dry_run?
+    upload_to_testflight(api_key_path: ENV.fetch("APP_STORE_CONNECT_API_KEY_PATH"), skip_waiting_for_build_processing: true)
+  end
+end

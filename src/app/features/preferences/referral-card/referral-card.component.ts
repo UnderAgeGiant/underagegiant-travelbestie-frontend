@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, LOCALE_ID, OnDestroy, computed, inject, signal } from '@angular/core';
 import { ReferralService } from '../../../core/referral/referral.service';
+import { publicOrigin } from '../../../core/share/share-url.util';
 
 const COPIED_MS = 2000;
 
@@ -77,7 +78,7 @@ export class ReferralCardComponent implements OnDestroy {
   readonly canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
-  readonly link = computed(() => `${location.origin}/?ref=${this.summary()?.code ?? ''}`);
+  readonly link = computed(() => `${publicOrigin()}/?ref=${this.summary()?.code ?? ''}`);
   readonly barPercent = computed(() => {
     const s = this.summary();
     return s && s.monthCap > 0 ? Math.min(100, Math.round((s.monthTokens / s.monthCap) * 100)) : 0;

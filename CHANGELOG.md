@@ -5,6 +5,7 @@ One line per PR merged to `main` (which Vercel deploys to production), newest fi
 
 ## 2026-12
 - fix(nav): the mobile top bar stays pinned and the editor starts right under it (#205)
+- feat(app): Android and iOS app with Capacitor (#204)
 - feat(notifications): web push and app-link files (#203)
 - feat(account): self-service account deletion (#202)
 - feat(city-guides): San Juan, Nassau, Oranjestad and Bridgetown guides (#201)
