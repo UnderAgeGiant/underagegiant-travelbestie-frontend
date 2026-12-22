@@ -333,6 +333,22 @@ describe('AuthService — app session (F28, native)', () => {
     expect(service.token()).toBe('jwt');
   }));
 
+  it.each([[window, 'online'], [document, 'visibilitychange']] as const)('an offline launch recovers the session on %s %s', fakeAsync((target: EventTarget, event: string) => {
+    stored = 'r1';
+    localStorage.setItem('tb_session_user', JSON.stringify(USER));
+    const service = boot();
+    refreshCall().error(new ProgressEvent('error'));
+    flushMicrotasks();
+    expect(service.isLoggedIn()).toBe(false);
+    target.dispatchEvent(new Event(event));
+    flushMicrotasks();
+    refreshCall().flush({ token: 'jwt2', user: USER, refreshToken: 'r2' });
+    flushMicrotasks();
+    expect(service.token()).toBe('jwt2');
+    target.dispatchEvent(new Event(event));   // signed in: nothing to do
+    flushMicrotasks();
+  }));
+
   it('login still succeeds when secure storage rejects the write', fakeAsync(() => {
     const service = boot();
     store.set.mockRejectedValueOnce(new Error('osError'));

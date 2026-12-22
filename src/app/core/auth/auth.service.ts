@@ -77,6 +77,12 @@ export class AuthService {
     if (this.native || localStorage.getItem(SESSION_KEY)) {
       queueMicrotask(() => this.refreshAccessToken().subscribe());
     }
+    if (this.native) {
+      // An offline launch keeps the session but has no JWT: get one when the phone is back online or the app is reopened.
+      const recover = () => { if (!document.hidden && this.sessionMayExist()) this.refreshAccessToken().subscribe(); };
+      window.addEventListener('online', recover);
+      document.addEventListener('visibilitychange', recover);
+    }
   }
 
   /** `turnstileToken` rides next to the ciphertext, not inside it: RSA-4096 OAEP holds ≤ 446 bytes (contract §1.3). */
