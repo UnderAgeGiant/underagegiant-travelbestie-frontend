@@ -1,6 +1,8 @@
 import { Component, ElementRef, inject, signal, computed, effect, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { Capacitor } from '@capacitor/core';
+import { publicOrigin } from '../../../core/share/share-url.util';
 import { AuthModalService } from '../../../core/auth/auth-modal.service';
 import { TripService } from '../../trip/trip.service';
 import { KarmaService } from '../../../core/karma/karma.service';
@@ -196,7 +198,7 @@ export function loadTurnstileScript(): Promise<void> {
                            [checked]="acceptTerms()"
                            (change)="acceptTerms.set($any($event.target).checked)" />
                     <span i18n="@@nav.acceptTermsLabel">
-                      Acepto los <a routerLink="/terms" target="_blank" (click)="$event.stopPropagation()">Términos de servicio</a> y la <a routerLink="/privacy" target="_blank" (click)="$event.stopPropagation()">Política de privacidad</a>.
+                      Acepto los <a routerLink="/terms" target="_blank" (click)="openLegal($event, '/terms')">Términos de servicio</a> y la <a routerLink="/privacy" target="_blank" (click)="openLegal($event, '/privacy')">Política de privacidad</a>.
                     </span>
                   </label>
                 </div>
@@ -740,6 +742,14 @@ export class AuthModalComponent {
   }
 
   /** ✕ / Cancelar: a visitor who gives up on signing in drops the F79 sign-up intent, so a later login elsewhere never acts on it. */
+  /** Web: the link's own new tab. The app has no tabs, so the page would replace the form: open the site in the browser. */
+  openLegal(event: MouseEvent, path: string): void {
+    event.stopPropagation(); // the link sits inside the checkbox's label
+    if (!Capacitor.isNativePlatform()) return;
+    event.preventDefault();
+    window.open(publicOrigin() + path, '_blank', 'noopener,noreferrer');
+  }
+
   cancel(): void {
     this.authModal.close();
     this.firstPlan.takeSignupIntent();

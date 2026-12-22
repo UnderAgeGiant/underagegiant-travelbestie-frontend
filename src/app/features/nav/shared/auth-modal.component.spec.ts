@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
+import { environment } from '../../../../environments/environment';
 import { of, throwError } from 'rxjs';
 import { ApiService } from '../../../core/api/api.service';
 import type { Inviter } from '../../../core/models/referral.model';
@@ -54,6 +56,24 @@ describe('AuthModalComponent — sign-in button loading state', () => {
   function submitBtn(): HTMLButtonElement {
     return fixture.nativeElement.querySelector('.modal-foot .btn-primary') as HTMLButtonElement;
   }
+
+  it.each(['/terms', '/privacy'])('%s opens in a tab on the web and in the browser from the app, keeping the form', (path) => {
+    fixture.componentInstance.loginMode.set('register');
+    fixture.detectChanges();
+    const open = jest.spyOn(window, 'open').mockReturnValue(null);
+    const click = () => {
+      const e = new MouseEvent('click', { cancelable: true, bubbles: true });
+      (fixture.nativeElement as HTMLElement).querySelector(`a[href="${path}"]`)!.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    expect(click()).toBe(false);
+    expect(open).not.toHaveBeenCalled();
+    const native = jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    const site = jest.replaceProperty(environment, 'siteUrl', 'https://tripilove.com');
+    expect(click()).toBe(true);
+    expect(open).toHaveBeenCalledWith(`https://tripilove.com${path}`, '_blank', 'noopener,noreferrer');
+    native.mockRestore(); site.restore(); open.mockRestore();
+  });
 
   // A successful login kicks off several independent post-login HTTP calls (trip/karma/saved
   // plans/visited/favorites/companion status) — drain all of them so http.verify() is clean.
