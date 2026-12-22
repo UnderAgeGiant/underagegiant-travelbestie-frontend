@@ -906,6 +906,10 @@
         <source> para esta acción.</source>
         <target> token for this action.</target>
       </trans-unit>
+      <trans-unit id="app.paymentsNotice" datatype="html">
+        <source>Comprar Token no está disponible en la app, solo en web</source>
+        <target>Buying Token isn't available in the app, only on the web</target>
+      </trans-unit>
       <trans-unit id="kim.buyBtn" datatype="html">
         <source>Comprar tokens</source>
         <target>Buy tokens</target>

@@ -6,6 +6,8 @@ import { firstValueFrom, map } from 'rxjs';
 import { ApiService } from '../../core/api/api.service';
 import { KarmaService } from '../../core/karma/karma.service';
 import { KarmaPackage } from '../../core/models/karma-purchase.model';
+import { PlatformService } from '../../core/platform/platform.service';
+import { appPaymentsNotice } from '../../core/platform/app-copy';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -22,7 +24,9 @@ import { environment } from '../../../environments/environment';
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
             <div>
               <div class="modal-title" i18n="@@buyKarma.title">Comprar Tokens ✨</div>
-              <div class="modal-sub" i18n="@@buyKarma.subtitle">Elige un paquete y completa el pago</div>
+              @if (!isNative) {
+                <div class="modal-sub" i18n="@@buyKarma.subtitle">Elige un paquete y completa el pago</div>
+              }
             </div>
             <button
               (click)="closed.emit()"
@@ -35,6 +39,9 @@ import { environment } from '../../../environments/environment';
         </div>
 
         <div class="modal-body" style="overflow-y:auto;flex:1;scroll-behavior:smooth">
+          @if (isNative) {
+            <p style="margin:0;font-size:14px;line-height:1.55;color:var(--t2);text-align:center">{{ paymentsNotice }}</p>
+          } @else {
 
           <!-- State A: Loading packages -->
           @if (loading()) {
@@ -170,6 +177,7 @@ import { environment } from '../../../environments/environment';
               </div>
             }
           }
+          }
 
         </div>
 
@@ -180,6 +188,10 @@ import { environment } from '../../../environments/environment';
 export class BuyKarmaModalComponent implements OnDestroy {
   private readonly api   = inject(ApiService);
   private readonly karma = inject(KarmaService);
+
+  /** F28: the app sells nothing; this modal is the single entry point, so the notice here covers every buy button. */
+  readonly isNative = inject(PlatformService).isNative;
+  readonly paymentsNotice = appPaymentsNotice();
 
   readonly isMockMode = environment.useMocks;
 
@@ -211,6 +223,8 @@ export class BuyKarmaModalComponent implements OnDestroy {
   private paypalResizeObserver: ResizeObserver | null = null;
 
   constructor() {
+    if (this.isNative) return;
+
     this.api.getKarmaPackages().subscribe(res => {
       this.packages.set(res.packages);
       this.loading.set(false);

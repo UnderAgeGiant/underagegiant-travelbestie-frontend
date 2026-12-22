@@ -1,5 +1,7 @@
 import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { KarmaModalService } from '../../core/karma/karma-modal.service';
+import { PlatformService } from '../../core/platform/platform.service';
+import { appPaymentsNotice } from '../../core/platform/app-copy';
 
 @Component({
   selector: 'app-insufficient-karma-modal',
@@ -45,11 +47,15 @@ import { KarmaModalService } from '../../core/karma/karma-modal.service';
 
         <!-- Actions -->
         <div class="modal-foot" style="flex-direction:column;gap:12px">
-          <button class="btn-pill btn-primary"
-                  style="width:100%;padding:12px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"
-                  (click)="karmaModal.goToBuy()" type="button">
-            💳 <span i18n="@@kim.buyBtn">Comprar tokens</span>
-          </button>
+          @if (isNative) {
+            <p style="margin:0;font-size:13px;line-height:1.55;color:var(--t2);text-align:center">{{ paymentsNotice }}</p>
+          } @else {
+            <button class="btn-pill btn-primary"
+                    style="width:100%;padding:12px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"
+                    (click)="karmaModal.goToBuy()" type="button">
+              💳 <span i18n="@@kim.buyBtn">Comprar tokens</span>
+            </button>
+          }
 
           <!-- Free karma tip -->
           <div class="kim-tip">
@@ -102,5 +108,7 @@ import { KarmaModalService } from '../../core/karma/karma-modal.service';
 })
 export class InsufficientKarmaModalComponent {
   readonly karmaModal = inject(KarmaModalService);
+  readonly isNative = inject(PlatformService).isNative;
+  readonly paymentsNotice = appPaymentsNotice();
   readonly data = computed(() => this.karmaModal.insufficientData() ?? { need: 1, have: 0 });
 }

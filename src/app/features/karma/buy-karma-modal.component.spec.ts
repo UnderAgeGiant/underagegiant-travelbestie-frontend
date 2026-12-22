@@ -1,7 +1,51 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { Capacitor } from '@capacitor/core';
 import { BuyKarmaModalComponent } from './buy-karma-modal.component';
+
+describe('BuyKarmaModalComponent — app (F28)', () => {
+  let http: HttpTestingController;
+  afterEach(() => { http.verify(); jest.restoreAllMocks(); });
+
+  function render(platform: string) {
+    jest.spyOn(Capacitor, 'getPlatform').mockReturnValue(platform);
+    TestBed.configureTestingModule({
+      imports: [BuyKarmaModalComponent],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(BuyKarmaModalComponent);
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('shows only the notice and a close button: no link, no packages, no payment call', () => {
+    const { fixture, el } = render('ios');
+    // Even a MercadoPago return must not start polling or show a payment state in the app.
+    fixture.componentRef.setInput('confirmingPurchaseRef', 'mp_abc');
+    fixture.componentRef.setInput('confirmingStatus', 'success');
+    fixture.detectChanges();
+    expect(el.querySelector('.modal-body')!.textContent!.trim()).toBe('Comprar Token no está disponible en la app, solo en web');
+    expect(el.querySelector('a')).toBeNull();
+    expect(el.textContent).not.toMatch(/https?:|\.com|paquete/i);
+    expect(document.querySelector('script[src*="paypal"]')).toBeNull();
+    const buttons = el.querySelectorAll('button');
+    expect(buttons.length).toBe(1);
+    let closed = false;
+    fixture.componentInstance.closed.subscribe(() => (closed = true));
+    buttons[0].click();
+    expect(closed).toBe(true);
+  });
+
+  it('web: loads the packages and shows no notice', () => {
+    const { fixture, el } = render('web');
+    fixture.detectChanges();
+    http.expectOne(r => r.url.includes('/karma/packages')).flush({ packages: [] });
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Elige un paquete');
+    expect(el.textContent).not.toContain('no está disponible en la app');
+  });
+});
 
 describe('BuyKarmaModalComponent — MercadoPago', () => {
   let http: HttpTestingController;

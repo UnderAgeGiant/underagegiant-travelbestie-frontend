@@ -6,7 +6,7 @@
         <source>No pudimos completar la solicitud. Inténtalo de nuevo.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/core/auth/auth.service.ts</context>
-          <context context-type="linenumber">306</context>
+          <context context-type="linenumber">349</context>
         </context-group>
       </trans-unit>
       <trans-unit id="firstplan.defaultName" datatype="html">
@@ -393,6 +393,13 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/core/models/visa-requirement.model.ts</context>
           <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="app.paymentsNotice" datatype="html">
+        <source>Comprar Token no está disponible en la app, solo en web</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/core/platform/app-copy.ts</context>
+          <context context-type="linenumber">2</context>
         </context-group>
       </trans-unit>
       <trans-unit id="myTrips.excelNeedsBackend" datatype="html">
@@ -2492,179 +2499,179 @@
         <source>Comprar Tokens ✨</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">24,25</context>
+          <context context-type="linenumber">26,27</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.subtitle" datatype="html">
         <source>Elige un paquete y completa el pago</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">25,27</context>
+          <context context-type="linenumber">28,30</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.closeAriaLabel" datatype="html">
         <source>Cerrar</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">31,33</context>
+          <context context-type="linenumber">35,37</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.loading" datatype="html">
         <source>Cargando paquetes…</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">43,45</context>
+          <context context-type="linenumber">50,52</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.processingPayment" datatype="html">
         <source>Procesando pago…</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">51,52</context>
+          <context context-type="linenumber">58,59</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.doNotClose" datatype="html">
         <source>No cierres esta ventana</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">52,54</context>
+          <context context-type="linenumber">59,61</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.mpConfirming" datatype="html">
         <source>Confirmando tu pago…</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">60,61</context>
+          <context context-type="linenumber">67,68</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.mpConfirmingHint" datatype="html">
         <source>Esto puede tardar unos segundos</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">61,63</context>
+          <context context-type="linenumber">68,70</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.karma" datatype="html">
         <source>token</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">78,79</context>
+          <context context-type="linenumber">85,86</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.paypalLoading" datatype="html">
         <source>Cargando botón de pago…</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">111,113</context>
+          <context context-type="linenumber">118,120</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.simulateBtn" datatype="html">
         <source> 🎮 Simular compra (modo demo) </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">123,124</context>
+          <context context-type="linenumber">130,131</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">143,144</context>
+          <context context-type="linenumber">150,151</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.mpPayBtn" datatype="html">
         <source> Pagar con MercadoPago </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">135,136</context>
+          <context context-type="linenumber">142,143</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.successTitle" datatype="html">
         <source>¡Token añadido!</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">154,155</context>
+          <context context-type="linenumber">161,162</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.successMsg" datatype="html">
         <source>Tu cuenta fue acreditada con</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">156,157</context>
+          <context context-type="linenumber">163,164</context>
         </context-group>
       </trans-unit>
       <trans-unit id="buyKarma.retryBtn" datatype="html">
         <source>Reintentar</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/buy-karma-modal.component.ts</context>
-          <context context-type="linenumber">169,170</context>
+          <context context-type="linenumber">176,177</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.title" datatype="html">
         <source>Tokens insuficientes ⭐</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">14,15</context>
+          <context context-type="linenumber">16,17</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.subtitle" datatype="html">
         <source>Necesitas más tokens para completar esta acción.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">15,17</context>
+          <context context-type="linenumber">17,19</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.have" datatype="html">
         <source>Tienes</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">30,31</context>
+          <context context-type="linenumber">32,33</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.need" datatype="html">
         <source>Necesitas</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">35,36</context>
+          <context context-type="linenumber">37,38</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.shortfallPre" datatype="html">
         <source>Te faltan</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">40,41</context>
+          <context context-type="linenumber">42,43</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.shortfallPost" datatype="html">
         <source> para esta acción.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">42,44</context>
+          <context context-type="linenumber">44,46</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.buyBtn" datatype="html">
         <source>Comprar tokens</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">51,52</context>
+          <context context-type="linenumber">56,57</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.earnTitle" datatype="html">
         <source>¿Prefieres ganar tokens gratis?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">56,57</context>
+          <context context-type="linenumber">62,63</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.earnBody" datatype="html">
         <source> Busca un plan público en la barra de búsqueda, visita el enlace, deja un comentario en cualquier parada → <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>+1 token<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> por comentario nuevo. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">58,62</context>
+          <context context-type="linenumber">64,68</context>
         </context-group>
       </trans-unit>
       <trans-unit id="kim.earnDismiss" datatype="html">
         <source> Entendido </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/karma/insufficient-karma-modal.component.ts</context>
-          <context context-type="linenumber">65,66</context>
+          <context context-type="linenumber">71,72</context>
         </context-group>
       </trans-unit>
       <trans-unit id="karmaSuccess.title" datatype="html">
