@@ -744,11 +744,19 @@ app-nav { display: block; }
     width: min(300px, calc(100vw - 28px));
   }
 
+  /* ── Pinned .nav-m-bar ── */
+  /* Boxless wrappers, so the sticky bar stays pinned for the whole page instead of only inside its ~100px wrapper. */
+  app-nav, app-nav-mobile { display: contents; }
+  /* clip, not hidden: hidden makes body its own (never scrolling) scroll box, and the bar would stick to that. */
+  body { overflow-y: visible; overflow-x: clip; }
+  /* scrollIntoView stops below the bar. */
+  html { scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+
   /* ── Layout: vertical stack ── */
   .layout {
     flex-direction: column;
     height: auto;
-    margin-top: 58px; /* mobile nav stays 58px */
+    margin-top: 0; /* .nav-m-bar is in flow */
     overflow: visible;
   }
 
@@ -2189,6 +2197,7 @@ tb-plan-presentation-pill.tl-head-action { display: inline-block; padding: 0; ma
   .shared-body {
     flex-direction: column;
     align-items: stretch;
+    margin-top: 0; /* .nav-m-bar is in flow */
     padding: 16px 16px 48px;
   }
   .shared-main { width: 100%; }

@@ -31,3 +31,18 @@ describe('shared-page mobile meta text and maps link layout (src/styles.css)', (
     expect(mobileBlock).not.toMatch(/\.itin-item-meta\s*\{[^}]*width:\s*100%/);
   });
 });
+
+describe('mobile nav bar stays pinned (src/styles.css)', () => {
+  const start = css.indexOf('@media (max-width: 768px) {', css.indexOf('MOBILE  ≤ 768 px'));
+  const mobile = css.slice(start, css.search(/\.s1-shell > \.right-panel \{/));
+
+  it('gives .nav-m-bar no short wrapper and no body scroll box to stick inside', () => {
+    expect(mobile).toMatch(/app-nav, app-nav-mobile \{ display: contents; \}/);
+    expect(mobile).toMatch(/\n\s*body \{[^}]*overflow-y: visible; overflow-x: clip;/);
+  });
+
+  it('leaves no nav-height gap above the editor or the shared plan: the bar is in flow', () => {
+    expect(mobile).toMatch(/\.layout \{[^}]*margin-top: 0;/);
+    expect(css).toMatch(/\.shared-body \{\s*flex-direction: column;[^}]*margin-top: 0;/);
+  });
+});
