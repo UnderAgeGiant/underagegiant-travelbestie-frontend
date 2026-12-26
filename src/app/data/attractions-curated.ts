@@ -258105,7 +258105,6 @@ export const CURATED_ALL: CuratedMap = {
       estimatedMinutes: 90,
       lat: -42.91487,
       lng: -72.7036,
-      website: "https://museodesitiochaiten.cl/",
       imageUrl: "",
       description: "Museo de sitio en la llamada manzana 8, que se conservó tal como quedó tras la erupción del volcán Chaitén en 2008. Muestra viviendas semienterradas por la ceniza.",
       descriptionEn: "Site museum in the so-called block 8, preserved as it was left by the 2008 eruption of Chaitén Volcano. It shows houses half buried in ash.",
@@ -260318,7 +260317,7 @@ export const CURATED_ALL: CuratedMap = {
       lng: -72.76937,
       description: "La confluencia de los ríos Baker y Nef está cerca de Cochrane, donde ambos cursos de agua se unen. Es un punto para observar el paisaje y el contraste de colores del agua.",
       descriptionEn: "The confluence of the Baker and Nef rivers is near Cochrane, where both watercourses meet. It is a spot to observe the landscape and the contrasting colors of the water.",
-      imageUrl: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/R%C3%ADo_Nef_en_junta_con_Baker.JPG/1280px-R%C3%ADo_Nef_en_junta_con_Baker.JPG",
+      imageUrl: "",
     },
     {
       id: "cochrane_9",
